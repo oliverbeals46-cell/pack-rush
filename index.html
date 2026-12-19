@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pack Rush</title>
+<style>
+  :root{--bg:#0f1020;--panel:#1b1d36;--panel2:#24274a;--text:#f2f2ff;--muted:#9a9cc4;--gold:#ffd34d;--green:#3ddc84;--red:#ff5a6e;}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,Segoe UI,Arial,sans-serif;background:radial-gradient(circle at top,#22244a,#0b0c18);color:var(--text);min-height:100vh}
+  header{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;background:#0b0c18cc;position:sticky;top:0;z-index:5;border-bottom:1px solid #2c2f5a}
+  h1{margin:0;font-size:26px;letter-spacing:1px}
+  h1 span{color:var(--gold)}
+  .coins{font-size:22px;font-weight:800;color:var(--gold)}
+  nav{display:flex;gap:6px;padding:10px 20px;flex-wrap:wrap}
+  nav button{background:var(--panel);color:var(--text);border:1px solid #33366a;padding:10px 16px;border-radius:10px;font-weight:700;cursor:pointer;font-size:15px}
+  nav button.on{background:var(--gold);color:#222;border-color:var(--gold)}
+  main{padding:10px 20px 40px;max-width:1100px;margin:0 auto}
+  .tab{display:none}.tab.on{display:block}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+  .card{background:var(--panel);border:1px solid #33366a;border-radius:14px;padding:14px}
+  .pack{text-align:center;cursor:default}
+  .pack .art{font-size:54px;height:90px;display:flex;align-items:center;justify-content:center;border-radius:12px;margin-bottom:8px}
+  .pack h3{margin:4px 0}
+  .btn{background:var(--green);color:#062;border:none;padding:10px 14px;border-radius:10px;font-weight:800;cursor:pointer;font-size:15px;width:100%;margin-top:8px}
+  .btn:disabled{background:#3a3c5e;color:#777;cursor:not-allowed}
+  .btn.red{background:var(--red);color:#fff}
+  .btn.gold{background:var(--gold);color:#222}
+  .muted{color:var(--muted);font-size:13px}
+  .bet{margin-top:8px;display:flex;gap:6px}
+  .bet select,.bet input{flex:1;background:var(--panel2);color:var(--text);border:1px solid #3a3d70;border-radius:8px;padding:6px;font-size:13px;min-width:0}
+  .r-Common{color:#c9c9d9}.r-Uncommon{color:#5ee07a}.r-Rare{color:#4fa8ff}.r-Epic{color:#c56bff}.r-Legendary{color:#ffb020}.r-Mythic{color:#ff4f8b;text-shadow:0 0 10px #ff4f8b}
+  .b-Common{border-color:#777!important}.b-Uncommon{border-color:#5ee07a!important}.b-Rare{border-color:#4fa8ff!important}.b-Epic{border-color:#c56bff!important;box-shadow:0 0 14px #c56bff66}.b-Legendary{border-color:#ffb020!important;box-shadow:0 0 20px #ffb02088}.b-Mythic{border-color:#ff4f8b!important;box-shadow:0 0 30px #ff4f8baa}
+  .item{display:flex;align-items:center;gap:10px;border:2px solid;border-radius:12px;padding:10px;background:var(--panel)}
+  .item .e{font-size:34px}
+  .item .info{flex:1}
+  .item button{width:auto;margin:0;padding:8px 12px}
+  #reveal{position:fixed;inset:0;background:#000c;display:none;align-items:center;justify-content:center;z-index:20}
+  #reveal.on{display:flex}
+  .revealBox{background:var(--panel);border:3px solid;border-radius:20px;padding:30px 40px;text-align:center;min-width:300px;animation:pop .45s ease}
+  .revealBox .big{font-size:100px}
+  @keyframes pop{0%{transform:scale(.3) rotate(-10deg);opacity:0}70%{transform:scale(1.1)}100%{transform:scale(1)}}
+  .shake{animation:shake .7s ease}
+  @keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-12px) rotate(-4deg)}40%,80%{transform:translateX(12px) rotate(4deg)}}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  #court{background:linear-gradient(#1a3d6e,#0e2244);border-radius:14px;display:block;max-width:100%;border:2px solid #33366a}
+  #meterWrap{position:relative;height:30px;background:#2a2d55;border-radius:15px;overflow:hidden;margin:12px 0;border:2px solid #44477a;max-width:700px}
+  #green{position:absolute;top:0;bottom:0;background:var(--green)}
+  #needle{position:absolute;top:-2px;bottom:-2px;width:6px;background:#fff;border-radius:3px;box-shadow:0 0 8px #fff}
+  #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#000d;padding:12px 20px;border-radius:12px;font-weight:700;display:none;z-index:30}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  td,th{padding:6px;border-bottom:1px solid #33366a;text-align:left}
+</style>
+</head>
+<body>
+<header>
+  <h1>🎰 Pack <span>Rush</span></h1>
+  <div class="coins">🪙 <span id="coins">1000</span></div>
+</header>
+<nav>
+  <button data-t="packs" class="on">📦 Packs</button>
+  <button data-t="inv">🎒 Inventory</button>
+  <button data-t="upg">⬆️ Upgrades</button>
+  <button data-t="sports">🏀 Sports</button>
+  <button data-t="odds">📊 Odds</button>
+</nav>
+<main>
+  <section id="packs" class="tab on"><div class="grid" id="packGrid"></div>
+    <p class="muted">Bet tip: pick a rarity and an amount before you open. If you pull that rarity <b>or better</b>, you win the bet times the payout. If not, you lose the bet.</p>
+  </section>
+  <section id="inv" class="tab">
+    <div class="row" style="margin-bottom:12px">
+      <button class="btn gold" style="width:auto" onclick="sellAll()">Sell Everything</button>
+      <button class="btn" style="width:auto" onclick="sellAll('Common')">Sell All Commons</button>
+      <span class="muted" id="invWorth"></span>
+    </div>
+    <div class="grid" id="invGrid"></div>
+  </section>
+  <section id="upg" class="tab"><div class="grid" id="upgGrid"></div></section>
+  <section id="sports" class="tab">
+    <div class="card">
+      <h2 style="margin-top:0">🏀 Basketball — 🪙10 a shot</h2>
+      <p class="muted">Press <b>Shoot</b> (or Space) to stop the meter. Land in the <b style="color:var(--green)">green</b> for a perfect shot. A make pays 🪙25. Make 3 in a row for a +🪙50 streak bonus!</p>
+      <canvas id="court" width="700" height="380"></canvas>
+      <div id="meterWrap"><div id="green"></div><div id="needle"></div></div>
+      <div class="row">
+        <button class="btn" style="width:auto;padding:12px 30px" id="shootBtn" onclick="shoot()">Shoot (🪙10)</button>
+        <span id="bbMsg" style="font-weight:800;font-size:18px"></span>
+        <span class="muted">Streak: <b id="streak">0</b> · Makes: <b id="makes">0</b></span>
+      </div>
+    </div>
+  </section>
+  <section id="odds" class="tab"><div class="card" id="oddsBox"></div></section>
+</main>
+<div id="reveal" onclick="closeReveal()"><div class="revealBox" id="revealBox"></div></div>
+<div id="toast"></div>
+
+<script>
+const RAR = ["Common","Uncommon","Rare","Epic","Legendary","Mythic"];
+const BASE_ODDS = [60,25,10,4,0.9,0.1];          // percent
+const VALUE_MULT = [0.3,0.7,2,5,15,50];         // times the pack price
+const BET_PAY = {Uncommon:2.5, Rare:6, Epic:18, Legendary:90, Mythic:800};
+
+const PACKS = [
+  {id:"starter", name:"Starter Pack", cost:500,  emoji:"📦", color:"#5a6178",
+   items:["🧦 Lucky Sock","🥄 Shiny Spoon","🎈 Red Balloon","🕶️ Cool Shades","👑 Tiny Crown","🦄 Golden Unicorn"]},
+  {id:"sports", name:"Sports Pack", cost:750, emoji:"⚾", color:"#2f7a45",
+   items:["🧢 Team Cap","🥎 Softball","🥊 Boxing Gloves","🏆 Mini Trophy","💍 Champ Ring","🐐 The GOAT Card"]},
+  {id:"candy", name:"Candy Pack", cost:1000, emoji:"🍬", color:"#b3477d",
+   items:["🍭 Lollipop","🍫 Choco Bar","🧁 Cupcake","🍩 Glazed Donut","🎂 Mega Cake","🍬 Rainbow Candy"]},
+  {id:"pets", name:"Pet Pack", cost:1500, emoji:"🐶", color:"#a0702b",
+   items:["🐹 Hamster","🐱 Kitty","🐶 Good Dog","🦊 Fox","🐉 Baby Dragon","🐕‍🦺 Golden Cash Dog"]},
+  {id:"space", name:"Space Pack", cost:2500, emoji:"🚀", color:"#3a3fa0",
+   items:["🪨 Moon Rock","🛰️ Satellite","👽 Alien","🪐 Ringed Planet","☄️ Comet","🌌 Whole Galaxy"]},
+  {id:"dragon", name:"Dragon Pack", cost:5000, emoji:"🐲", color:"#9a2b2b",
+   items:["🥚 Dragon Egg","🔥 Fire Scale","🗡️ Dragon Blade","🛡️ Dragon Shield","🐲 Elder Dragon","🌋 Volcano King"]},
+  {id:"diamond", name:"Diamond Pack", cost:10000, emoji:"💎", color:"#2b8a9a",
+   items:["💠 Crystal","💎 Diamond","💰 Money Bag","🏎️ Gold Car","🏰 Castle","🌟 Star of Fortune"]},
+];
+
+const UPGRADES = [
+  {id:"luck", name:"🍀 Luck", desc:"Better odds of rare stuff on every pack.", base:1500, max:10},
+  {id:"sell", name:"💸 Sell Bonus", desc:"+5% coins every time you sell.", base:1200, max:10},
+  {id:"hoop", name:"🏀 Bigger Green", desc:"Makes the basketball green zone wider.", base:300, max:6},
+  {id:"slow", name:"🐢 Slow Meter", desc:"Basketball meter moves slower.", base:400, max:5},
+  {id:"multi", name:"📦 Double Open", desc:"Unlock: open 2 of the same pack at once.", base:8000, max:1},
+];
+
+let S = {coins:1000, inv:[], up:{}, streak:0, makes:0, nextId:1, best:1000};
+try{ const saved = JSON.parse(localStorage.getItem("packRushSave")); if(saved) S = Object.assign(S, saved); }catch(e){}
+function save(){ try{ localStorage.setItem("packRushSave", JSON.stringify(S)); }catch(e){} }
+const lvl = id => S.up[id]||0;
+
+function odds(){
+  // each luck level moves 3% from Common to the higher rarities (spread by their share)
+  const o = BASE_ODDS.slice();
+  const shift = Math.min(lvl("luck")*3, 30);
+  o[0] -= shift;
+  const rest = BASE_ODDS.slice(1).reduce((a,b)=>a+b,0);
+  for(let i=1;i<o.length;i++) o[i] += shift * BASE_ODDS[i]/rest;
+  return o;
+}
+function rollRarity(){
+  const o = odds(); let r = Math.random()*100;
+  for(let i=0;i<o.length;i++){ if(r<o[i]) return i; r-=o[i]; }
+  return 0;
+}
+const sellPrice = it => Math.round(it.value * (1 + lvl("sell")*0.05));
+
+function setCoins(n){ S.coins = Math.max(0, Math.round(n)); if(S.coins>S.best) S.best=S.coins; document.getElementById("coins").textContent = S.coins.toLocaleString(); save(); refresh(); }
+function toast(t){ const el=document.getElementById("toast"); el.textContent=t; el.style.display="block"; clearTimeout(el._t); el._t=setTimeout(()=>el.style.display="none",2200); }
+
+/* ---------- Packs ---------- */
+function renderPacks(){
+  const g = document.getElementById("packGrid"); g.innerHTML="";
+  PACKS.forEach(p=>{
+    const d=document.createElement("div"); d.className="card pack"; d.id="pk-"+p.id;
+    d.innerHTML = `<div class="art" style="background:${p.color}">${p.emoji}</div>
+      <h3>${p.name}</h3><div class="coins" style="font-size:18px">🪙 ${p.cost.toLocaleString()}</div>
+      <div class="muted">Best pull: ${p.items[5]}</div>
+      <div class="bet">
+        <select id="bt-${p.id}"><option value="">No bet</option>${Object.keys(BET_PAY).map(r=>`<option value="${r}">${r}+ (x${BET_PAY[r]})</option>`).join("")}</select>
+        <input id="ba-${p.id}" type="number" min="0" placeholder="Bet 🪙">
+      </div>
+      <button class="btn" data-open="${p.id}" data-n="1">Open</button>
+      ${lvl("multi")?`<button class="btn gold" data-open="${p.id}" data-n="2">Open x2 (🪙${(p.cost*2).toLocaleString()})</button>`:""}`;
+    g.appendChild(d);
+  });
+  g.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>openPack(b.dataset.open, +b.dataset.n));
+  refresh();
+}
+function openPack(id, n){
+  const p = PACKS.find(x=>x.id===id);
+  const betR = document.getElementById("bt-"+id).value;
+  let bet = Math.floor(+document.getElementById("ba-"+id).value||0);
+  if(!betR) bet = 0;
+  const total = p.cost*n + bet;
+  if(S.coins < total){ toast("Not enough coins!"); return; }
+  setCoins(S.coins - total);
+  const pulls=[];
+  for(let i=0;i<n;i++){
+    const r = rollRarity();
+    const it = {id:S.nextId++, name:p.items[r], rarity:RAR[r], value:Math.round(p.cost*VALUE_MULT[r]*(0.85+Math.random()*0.3)), pack:p.name};
+    S.inv.push(it); pulls.push({it,r});
+  }
+  let betMsg="";
+  if(bet>0){
+    const need = RAR.indexOf(betR);
+    const best = Math.max(...pulls.map(x=>x.r));
+    if(best>=need){ const win=Math.round(bet*BET_PAY[betR]); setCoins(S.coins+win); betMsg=`<p style="color:var(--green);font-weight:800">BET WON! +🪙${win.toLocaleString()}</p>`; }
+    else betMsg=`<p style="color:var(--red);font-weight:800">Bet lost (−🪙${bet.toLocaleString()})</p>`;
+  }
+  save();
+  const card=document.getElementById("pk-"+id); card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake");
+  setTimeout(()=>showReveal(pulls, betMsg), 650);
+  refresh();
+}
+function showReveal(pulls, betMsg){
+  const top = pulls.reduce((a,b)=>b.r>a.r?b:a);
+  const box=document.getElementById("revealBox");
+  box.className="revealBox b-"+top.it.rarity;
+  box.innerHTML = pulls.map(({it})=>{
+    const [e,...nm]=it.name.split(" ");
+    return `<div class="big">${e}</div><h2 class="r-${it.rarity}" style="margin:4px 0">${it.rarity.toUpperCase()}</h2>
+      <h3 style="margin:4px 0">${nm.join(" ")}</h3><div class="coins" style="font-size:18px">Worth 🪙${sellPrice(it).toLocaleString()}</div>
+      <button class="btn gold" style="width:auto" onclick="event.stopPropagation();sellOne(${it.id});closeReveal()">Sell now</button>`;
+  }).join("<hr style='border-color:#33366a'>") + betMsg + `<p class="muted">Tap anywhere to keep it</p>`;
+  document.getElementById("reveal").classList.add("on");
+}
+function closeReveal(){ document.getElementById("reveal").classList.remove("on"); }
+
+/* ---------- Inventory ---------- */
+function renderInv(){
+  const g=document.getElementById("invGrid");
+  if(!S.inv.length){ g.innerHTML=`<p class="muted">Nothing yet. Go open some packs!</p>`; document.getElementById("invWorth").textContent=""; return; }
+  const sorted=[...S.inv].sort((a,b)=>RAR.indexOf(b.rarity)-RAR.indexOf(a.rarity)||b.value-a.value);
+  g.innerHTML = sorted.map(it=>{ const [e,...nm]=it.name.split(" ");
+    return `<div class="item b-${it.rarity}"><div class="e">${e}</div><div class="info"><b>${nm.join(" ")}</b><div class="r-${it.rarity}" style="font-size:13px;font-weight:700">${it.rarity}</div><div class="muted">${it.pack}</div></div>
+    <button class="btn gold" onclick="sellOne(${it.id})">🪙${sellPrice(it).toLocaleString()}</button></div>`;}).join("");
+  document.getElementById("invWorth").textContent = `Total worth: 🪙${S.inv.reduce((a,i)=>a+sellPrice(i),0).toLocaleString()}`;
+}
+function sellOne(id){ const i=S.inv.findIndex(x=>x.id===id); if(i<0) return; const it=S.inv.splice(i,1)[0]; setCoins(S.coins+sellPrice(it)); toast(`Sold ${it.name} for 🪙${sellPrice(it).toLocaleString()}`); }
+function sellAll(rar){ const keep=[],sell=[]; S.inv.forEach(i=>(!rar||i.rarity===rar?sell:keep).push(i)); if(!sell.length){toast("Nothing to sell");return;} S.inv=keep; const t=sell.reduce((a,i)=>a+sellPrice(i),0); setCoins(S.coins+t); toast(`Sold ${sell.length} items for 🪙${t.toLocaleString()}`); }
+
+/* ---------- Upgrades ---------- */
+const upCost = u => Math.round(u.base * Math.pow(1.8, lvl(u.id)));
+function renderUpg(){
+  document.getElementById("upgGrid").innerHTML = UPGRADES.map(u=>{ const L=lvl(u.id), maxed=L>=u.max;
+    return `<div class="card"><h3 style="margin-top:0">${u.name}</h3><p class="muted">${u.desc}</p>
+    <div>Level <b>${L}</b> / ${u.max}</div>
+    <button class="btn" ${maxed||S.coins<upCost(u)?"disabled":""} onclick="buyUp('${u.id}')">${maxed?"MAXED":"Buy 🪙"+upCost(u).toLocaleString()}</button></div>`;}).join("")
+    + `<div class="card"><h3 style="margin-top:0">🔄 Start Over</h3><p class="muted">Reset to 🪙1,000 and clear everything. Best ever: 🪙${S.best.toLocaleString()}</p><button class="btn red" onclick="resetGame()">Reset</button></div>`;
+}
+function buyUp(id){ const u=UPGRADES.find(x=>x.id===id); const c=upCost(u); if(S.coins<c||lvl(id)>=u.max) return; S.up[id]=lvl(id)+1; setCoins(S.coins-c); toast(`${u.name} is now level ${lvl(id)}!`); renderPacks(); }
+function resetGame(){ if(!confirm("Start over with 1,000 coins?")) return; const best=S.best; S={coins:1000,inv:[],up:{},streak:0,makes:0,nextId:1,best}; setCoins(1000); renderPacks(); }
+
+/* ---------- Odds ---------- */
+function renderOdds(){
+  const o=odds();
+  document.getElementById("oddsBox").innerHTML = `<h2 style="margin-top:0">📊 Your Odds (Luck level ${lvl("luck")})</h2>
+  <table><tr><th>Rarity</th><th>Chance</th><th>Worth (x pack price)</th></tr>
+  ${RAR.map((r,i)=>`<tr><td class="r-${r}"><b>${r}</b></td><td>${o[i].toFixed(i>=4?2:1)}%</td><td>about x${VALUE_MULT[i]}</td></tr>`).join("")}</table>
+  <p class="muted">Most packs give back a little less than they cost, so rares are what push your money forward. Luck upgrades and Sell Bonus help a lot!</p>`;
+}
+
+function refresh(){
+  document.getElementById("coins").textContent = S.coins.toLocaleString();
+  document.querySelectorAll("[data-open]").forEach(b=>{ const p=PACKS.find(x=>x.id===b.dataset.open); b.disabled = S.coins < p.cost*(+b.dataset.n); });
+  const on=document.querySelector(".tab.on").id;
+  if(on==="inv") renderInv(); if(on==="upg") renderUpg(); if(on==="odds") renderOdds();
+  document.getElementById("shootBtn").disabled = S.coins<10 || shotActive;
+}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("nav button").forEach(x=>x.classList.remove("on")); b.classList.add("on");
+  document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("on", t.id===b.dataset.t)); refresh();
+});
+
+/* ---------- Basketball ---------- */
+const cv=document.getElementById("court"), cx=cv.getContext("2d");
+const G=900, BR=13, START={x:90,y:300};
+const RIM_Y=150, RIM_F=546, RIM_B=612, BOARD_X=618, BOARD_TOP=60, BOARD_BOT=175;
+const ANG=60*Math.PI/180;
+const TARGET={x:579, y:RIM_Y};
+const VPERF=(()=>{const dx=TARGET.x-START.x, dy=START.y-TARGET.y; return Math.sqrt(G*dx*dx/(2*Math.cos(ANG)**2*(dx*Math.tan(ANG)-dy)));})();
+let needle=0, dir=1, shotActive=false, ball={...START,vx:0,vy:0}, scored=false, trail=[], netWiggle=0, lastT=performance.now();
+
+function greenWidth(){ return 0.08 + lvl("hoop")*0.025; }   // fraction of meter
+function meterSpeed(){ return 1.35 - lvl("slow")*0.17; }    // sweeps per second
+function layoutMeter(){ const w=greenWidth(); const gEl=document.getElementById("green"); gEl.style.left=((0.5-w/2)*100)+"%"; gEl.style.width=(w*100)+"%"; }
+
+function shoot(){
+  if(shotActive || S.coins<10) return;
+  setCoins(S.coins-10);
+  const w=greenWidth(), off=needle-0.5;     // -0.5..0.5
+  let f;
+  if(Math.abs(off)<=w/2) f = 1 + (off/(w/2))*0.015;          // in the green: near perfect
+  else if(off<0) f = 1 - 0.03 - (Math.abs(off)-w/2)*0.30;   // short
+  else f = 1.095 + (off-w/2)*0.30;                          // long: barely long can bank in
+  const v=VPERF*f;
+  ball={x:START.x,y:START.y,vx:v*Math.cos(ANG),vy:-v*Math.sin(ANG)}; trail=[];
+  shotActive=true; scored=false; shotTime=0;
+  document.getElementById("bbMsg").textContent="";
+  refresh();
+}
+let shotTime=0;
+function hitPoint(px,py){
+  const dx=ball.x-px, dy=ball.y-py, d=Math.hypot(dx,dy), min=BR+4;
+  if(d<min && d>0){ const nx=dx/d, ny=dy/d; const dot=ball.vx*nx+ball.vy*ny;
+    if(dot<0){ ball.vx-=1.6*dot*nx; ball.vy-=1.6*dot*ny; ball.vx*=0.85; ball.vy*=0.85; }
+    ball.x=px+nx*min; ball.y=py+ny*min; }
+}
+function stepBall(dt){
+  const prevY=ball.y;
+  ball.vy+=G*dt; ball.x+=ball.vx*dt; ball.y+=ball.vy*dt;
+  // backboard
+  if(ball.x+BR>BOARD_X && ball.x<BOARD_X+10 && ball.y>BOARD_TOP && ball.y<BOARD_BOT && ball.vx>0){ ball.x=BOARD_X-BR; ball.vx*=-0.6; }
+  hitPoint(RIM_F,RIM_Y); hitPoint(RIM_B,RIM_Y);
+  // floor
+  if(ball.y+BR>cv.height-20){ ball.y=cv.height-20-BR; ball.vy*=-0.55; ball.vx*=0.8; }
+  // score check: passes down through the hoop
+  if(!scored && prevY<RIM_Y && ball.y>=RIM_Y && ball.vy>0 && ball.x>RIM_F+4 && ball.x<RIM_B-4){
+    scored=true; netWiggle=1;
+    S.makes++; S.streak++; let win=25, msg="BUCKET! +🪙25";
+    if(S.streak%3===0){ win+=50; msg=`🔥 ${S.streak} IN A ROW! +🪙75`; }
+    setCoins(S.coins+win); show(msg,"var(--green)");
+  }
+}
+function show(t,c){ const m=document.getElementById("bbMsg"); m.textContent=t; m.style.color=c; }
+function endShot(){
+  shotActive=false;
+  if(!scored){ S.streak=0; show("Miss! Try again","var(--red)"); save(); }
+  document.getElementById("streak").textContent=S.streak; document.getElementById("makes").textContent=S.makes;
+  ball={...START,vx:0,vy:0}; refresh();
+}
+function drawCourt(){
+  cx.clearRect(0,0,cv.width,cv.height);
+  // crowd dots
+  cx.fillStyle="#ffffff10"; for(let i=0;i<60;i++){ cx.beginPath(); cx.arc((i*97)%700,(i*53)%120+10,6,0,7); cx.fill(); }
+  // floor
+  const fl=cx.createLinearGradient(0,cv.height-60,0,cv.height); fl.addColorStop(0,"#c98a4b"); fl.addColorStop(1,"#a66b33");
+  cx.fillStyle=fl; cx.fillRect(0,cv.height-20,cv.width,20);
+  // pole
+  cx.fillStyle="#666"; cx.fillRect(BOARD_X+10,BOARD_TOP+40,10,cv.height-20-BOARD_TOP-40);
+  // backboard
+  cx.fillStyle="#ffffffdd"; cx.fillRect(BOARD_X,BOARD_TOP,10,BOARD_BOT-BOARD_TOP);
+  cx.strokeStyle="#e33"; cx.lineWidth=2; cx.strokeRect(BOARD_X+1,RIM_Y-40,8,38);
+  // net
+  const wig=Math.sin(performance.now()/40)*6*netWiggle;
+  cx.strokeStyle="#fff"; cx.lineWidth=1.5;
+  for(let i=0;i<=5;i++){ const x=RIM_F+(RIM_B-RIM_F)*i/5; cx.beginPath(); cx.moveTo(x,RIM_Y); cx.lineTo(RIM_F+12+(RIM_B-RIM_F-24)*i/5+wig,RIM_Y+45); cx.stroke(); }
+  for(let j=1;j<=3;j++){ const y=RIM_Y+j*14, s=j*4; cx.beginPath(); cx.moveTo(RIM_F+s+wig*j/3,y); cx.lineTo(RIM_B-s+wig*j/3,y); cx.stroke(); }
+  // rim
+  cx.strokeStyle="#ff6a00"; cx.lineWidth=5; cx.beginPath(); cx.moveTo(RIM_F,RIM_Y); cx.lineTo(BOARD_X,RIM_Y); cx.stroke();
+  // player marker
+  cx.font="44px serif"; cx.fillText("🧍",START.x-38,cv.height-24);
+  // trail
+  trail.forEach((p,i)=>{ cx.fillStyle=`rgba(255,140,0,${i/trail.length*0.4})`; cx.beginPath(); cx.arc(p.x,p.y,BR*0.6,0,7); cx.fill(); });
+  // ball
+  cx.save(); cx.translate(ball.x,ball.y); cx.rotate(ball.x/20);
+  cx.fillStyle="#f07a1a"; cx.beginPath(); cx.arc(0,0,BR,0,7); cx.fill();
+  cx.strokeStyle="#5a2a00"; cx.lineWidth=1.5; cx.beginPath(); cx.arc(0,0,BR,0,7); cx.moveTo(-BR,0); cx.lineTo(BR,0); cx.moveTo(0,-BR); cx.lineTo(0,BR); cx.stroke();
+  cx.restore();
+}
+function loop(t){
+  const dt=Math.min((t-lastT)/1000,0.05); lastT=t;
+  if(!shotActive){ needle+=dir*meterSpeed()*dt; if(needle>1){needle=1;dir=-1;} if(needle<0){needle=0;dir=1;} }
+  document.getElementById("needle").style.left=`calc(${needle*100}% - 3px)`;
+  if(shotActive){
+    for(let i=0;i<4;i++) stepBall(dt/4);
+    shotTime+=dt; trail.push({x:ball.x,y:ball.y}); if(trail.length>18) trail.shift();
+    if(shotTime>3.2 || ball.x<-40 || ball.x>cv.width+40) endShot();
+  }
+  netWiggle*=0.96;
+  drawCourt(); requestAnimationFrame(loop);
+}
+document.addEventListener("keydown",e=>{ if(e.code==="Space" && document.getElementById("sports").classList.contains("on")){ e.preventDefault(); shoot(); }});
+
+/* ---------- start ---------- */
+const _renderUpg = renderUpg; renderUpg = function(){ _renderUpg(); layoutMeter(); };
+layoutMeter(); renderPacks(); setCoins(S.coins);
+document.getElementById("streak").textContent=S.streak; document.getElementById("makes").textContent=S.makes;
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
