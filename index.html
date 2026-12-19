@@ -4,364 +4,656 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Pack Rush</title>
-<meta name="claude:search" content="Pack Rush is a pack-opening game played with pretend coins. You start with 1,000 coins, open seven themed packs, sell what you pull, bet on rarities, buy upgrades and shoot hoops in a basketball mini-game with a power meter. Dark arcade look with glowing rarity colors, like a card pack simulator.">
-
+<meta name="claude:search" content="Pack Rush is a spooky pack-opening game played with pretend coins. You start with 1,000 coins, open seven haunted packs, sell the creepy items you pull, bet on rarities, buy upgrades and shoot hoops on a moonlit graveyard court. Dark Halloween look with glowing foil packs, fog, bats and a full moon, like a card pack simulator.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Creepster&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-  :root{--bg:#0f1020;--panel:#1b1d36;--panel2:#24274a;--text:#f2f2ff;--muted:#9a9cc4;--gold:#ffd34d;--green:#3ddc84;--red:#ff5a6e;}
-  *{box-sizing:border-box}
-  body{margin:0;font-family:system-ui,Segoe UI,Arial,sans-serif;background:radial-gradient(circle at top,#22244a,#0b0c18);color:var(--text);min-height:100vh}
-  header{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;background:#0b0c18cc;position:sticky;top:0;z-index:5;border-bottom:1px solid #2c2f5a}
-  h1{margin:0;font-size:26px;letter-spacing:1px}
-  h1 span{color:var(--gold)}
-  .coins{font-size:22px;font-weight:800;color:var(--gold)}
-  nav{display:flex;gap:6px;padding:10px 20px;flex-wrap:wrap}
-  nav button{background:var(--panel);color:var(--text);border:1px solid #33366a;padding:10px 16px;border-radius:10px;font-weight:700;cursor:pointer;font-size:15px}
-  nav button.on{background:var(--gold);color:#222;border-color:var(--gold)}
-  main{padding:10px 20px 40px;max-width:1100px;margin:0 auto}
-  .tab{display:none}.tab.on{display:block}
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
-  .card{background:var(--panel);border:1px solid #33366a;border-radius:14px;padding:14px}
-  .pack{text-align:center;cursor:default}
-  .pack .art{font-size:54px;height:90px;display:flex;align-items:center;justify-content:center;border-radius:12px;margin-bottom:8px}
-  .pack h3{margin:4px 0}
-  .btn{background:var(--green);color:#062;border:none;padding:10px 14px;border-radius:10px;font-weight:800;cursor:pointer;font-size:15px;width:100%;margin-top:8px}
-  .btn:disabled{background:#3a3c5e;color:#777;cursor:not-allowed}
-  .btn.red{background:var(--red);color:#fff}
-  .btn.gold{background:var(--gold);color:#222}
-  .muted{color:var(--muted);font-size:13px}
-  .bet{margin-top:8px;display:flex;gap:6px}
-  .bet select,.bet input{flex:1;background:var(--panel2);color:var(--text);border:1px solid #3a3d70;border-radius:8px;padding:6px;font-size:13px;min-width:0}
-  .r-Common{color:#c9c9d9}.r-Uncommon{color:#5ee07a}.r-Rare{color:#4fa8ff}.r-Epic{color:#c56bff}.r-Legendary{color:#ffb020}.r-Mythic{color:#ff4f8b;text-shadow:0 0 10px #ff4f8b}
-  .b-Common{border-color:#777!important}.b-Uncommon{border-color:#5ee07a!important}.b-Rare{border-color:#4fa8ff!important}.b-Epic{border-color:#c56bff!important;box-shadow:0 0 14px #c56bff66}.b-Legendary{border-color:#ffb020!important;box-shadow:0 0 20px #ffb02088}.b-Mythic{border-color:#ff4f8b!important;box-shadow:0 0 30px #ff4f8baa}
-  .item{display:flex;align-items:center;gap:10px;border:2px solid;border-radius:12px;padding:10px;background:var(--panel)}
-  .item .e{font-size:34px}
-  .item .info{flex:1}
-  .item button{width:auto;margin:0;padding:8px 12px}
-  #reveal{position:fixed;inset:0;background:#000c;display:none;align-items:center;justify-content:center;z-index:20}
-  #reveal.on{display:flex}
-  .revealBox{background:var(--panel);border:3px solid;border-radius:20px;padding:30px 40px;text-align:center;min-width:300px;animation:pop .45s ease}
-  .revealBox .big{font-size:100px}
-  @keyframes pop{0%{transform:scale(.3) rotate(-10deg);opacity:0}70%{transform:scale(1.1)}100%{transform:scale(1)}}
-  .shake{animation:shake .7s ease}
-  @keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-12px) rotate(-4deg)}40%,80%{transform:translateX(12px) rotate(4deg)}}
-  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-  #court{background:linear-gradient(#1a3d6e,#0e2244);border-radius:14px;display:block;max-width:100%;border:2px solid #33366a}
-  #meterWrap{position:relative;height:30px;background:#2a2d55;border-radius:15px;overflow:hidden;margin:12px 0;border:2px solid #44477a;max-width:700px}
-  #green{position:absolute;top:0;bottom:0;background:var(--green)}
-  #needle{position:absolute;top:-2px;bottom:-2px;width:6px;background:#fff;border-radius:3px;box-shadow:0 0 8px #fff}
-  #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#000d;padding:12px 20px;border-radius:12px;font-weight:700;display:none;z-index:30}
-  table{width:100%;border-collapse:collapse;font-size:14px}
-  td,th{padding:6px;border-bottom:1px solid #33366a;text-align:left}
+:root{--bg:#07060d;--panel:#14111f;--panel2:#1d1830;--ink:#efe6d2;--muted:#a59cb8;--gold:#f2c14e;--slime:#7dff6a;--blood:#d11a2a;--line:#3a2f55}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;min-height:100vh;overflow-x:clip;
+ background:radial-gradient(ellipse at 80% -10%,#3b2a5e 0%,#1a1230 35%,#07060d 75%) fixed}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+h1,h2,h3,.spooky{font-family:Creepster,Inter,cursive;font-weight:400;letter-spacing:1.5px}
+.coin{display:inline-block;width:.9em;height:.9em;border-radius:50%;vertical-align:-.1em;margin-right:4px;
+ background:radial-gradient(circle at 35% 30%,#fff6c8,#f2c14e 45%,#8a5a12);box-shadow:inset 0 0 0 2px #b8811f,0 0 6px #f2c14e88}
 </style>
 </head>
 <body>
+
+<style>
+#sky{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+#moon{position:absolute;right:6%;top:40px;width:130px;height:130px;border-radius:50%;
+ background:radial-gradient(circle at 40% 38%,#fffdf0,#e9e2c6 45%,#b9ae8c 70%,#8d8468);
+ box-shadow:0 0 60px 20px #e9e2c644,0 0 160px 60px #8a7fbf33}
+#moon::before,#moon::after{content:"";position:absolute;border-radius:50%;background:#a79d7c66}
+#moon::before{width:26px;height:22px;left:30px;top:44px}#moon::after{width:16px;height:16px;left:78px;top:76px}
+.fog{position:absolute;left:-50%;width:200%;height:260px;bottom:-60px;opacity:.5;
+ background:radial-gradient(ellipse at 20% 60%,#9a8fb855,transparent 50%),radial-gradient(ellipse at 60% 50%,#9a8fb844,transparent 45%),radial-gradient(ellipse at 90% 70%,#9a8fb855,transparent 50%);
+ animation:drift 40s linear infinite}
+.fog.f2{bottom:-100px;opacity:.35;animation-duration:65s;animation-direction:reverse}
+@keyframes drift{from{transform:translateX(0)}to{transform:translateX(25%)}}
+.bat{position:absolute;width:46px;animation:fly 18s linear infinite}
+.bat svg{animation:flap .25s ease-in-out infinite alternate;transform-origin:center}
+@keyframes fly{from{transform:translate(-80px,0)}50%{transform:translate(55vw,-40px)}to{transform:translate(110vw,20px)}}
+@keyframes flap{from{transform:scaleY(1)}to{transform:scaleY(.45)}}
+.trees{position:absolute;bottom:0;left:0;width:100%;height:160px;opacity:.9}
+</style>
+<div id="sky">
+  <div id="moon"></div>
+  <svg class="trees" viewBox="0 0 1200 160" preserveAspectRatio="none"><path fill="#05040a" d="M0 160V120l40-6 10-40 6 38 30 4 20-60 4 50 14-30 6 34 60 6 30-20 10-50 8 46 50 8 40-12 6-70 8 66 12-26 6 30 70 4 40-14 30 6 8-60 6 52 60 10 50-8 20-40 6 36 40-2 10-70 10 64 14-24 4 30 80 8 40-10 8-50 8 46 60 4 40-16 10-60 8 56 30 8 50-6 20-30 4 30 40 2V160z"/></svg>
+  <div class="fog"></div><div class="fog f2"></div>
+  <div class="bat" style="top:90px;animation-delay:-3s"></div>
+  <div class="bat" style="top:160px;animation-delay:-11s;width:30px"></div>
+  <div class="bat" style="top:60px;animation-delay:-15s;width:36px"></div>
+</div>
+
+<style>
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 20px;
+ background:linear-gradient(#07060df0,#07060dc0);border-bottom:1px solid var(--line);backdrop-filter:blur(6px)}
+header h1{margin:0;font-size:40px;line-height:1;color:var(--slime);text-shadow:0 0 12px #7dff6a88,0 3px 0 #1c4a14}
+header h1 b{color:#ff8a1e;font-weight:400;text-shadow:0 0 12px #ff8a1e88,0 3px 0 #5a2a00}
+.coins{font-size:24px;font-weight:800;color:var(--gold);text-shadow:0 0 10px #f2c14e66}
+nav{position:relative;z-index:2;display:flex;gap:8px;padding:12px 20px;flex-wrap:wrap;max-width:1240px;margin:0 auto}
+nav button{font:18px Creepster,cursive;letter-spacing:1px;background:var(--panel);color:var(--ink);border:1px solid var(--line);padding:10px 18px;border-radius:10px;cursor:pointer;min-height:44px}
+nav button.on{background:#ff8a1e;color:#1a0a00;border-color:#ffb066;box-shadow:0 0 14px #ff8a1e88}
+main{position:relative;z-index:2;padding:6px 20px 60px;max-width:1240px;margin:0 auto}
+.tab{display:none}.tab.on{display:block}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr));gap:16px}
+.card{background:linear-gradient(160deg,#1b1530ee,#0f0c18ee);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 10px 30px #0008}
+.btn{font:800 15px Inter,sans-serif;background:linear-gradient(#9dff8a,#45c23a);color:#0b2a07;border:none;padding:11px 14px;border-radius:10px;cursor:pointer;width:100%;margin-top:8px;min-height:44px;box-shadow:0 0 12px #7dff6a55,inset 0 -3px 0 #2d7a24}
+.btn:disabled{background:#2a2540;color:#6d6585;box-shadow:none;cursor:not-allowed}
+.btn.red{background:linear-gradient(#ff4a58,#a10d1a);color:#fff;box-shadow:0 0 12px #d11a2a66,inset 0 -3px 0 #600}
+.btn.gold{background:linear-gradient(#ffe08a,#d49a1e);color:#2a1800;box-shadow:0 0 12px #f2c14e55,inset 0 -3px 0 #8a5a12}
+.btn:focus-visible,nav button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.muted{color:var(--muted);font-size:14px}
+</style>
 <header>
-  <h1>🎰 Pack <span>Rush</span></h1>
-  <div class="coins">🪙 <span id="coins">1000</span></div>
+  <h1>Pack <b>Rush</b></h1>
+  <div class="coins"><i class="coin"></i><span id="coins">1000</span></div>
 </header>
 <nav>
-  <button data-t="packs" class="on">📦 Packs</button>
-  <button data-t="inv">🎒 Inventory</button>
-  <button data-t="upg">⬆️ Upgrades</button>
-  <button data-t="sports">🏀 Sports</button>
-  <button data-t="odds">📊 Odds</button>
+  <button data-t="packs" class="on">Packs</button>
+  <button data-t="inv">Inventory</button>
+  <button data-t="upg">Upgrades</button>
+  <button data-t="sports">Basketball</button>
+  <button data-t="odds">Odds</button>
 </nav>
-<main>
-  <section id="packs" class="tab on"><div class="grid" id="packGrid"></div>
-    <p class="muted">Bet tip: pick a rarity and an amount before you open. If you pull that rarity <b>or better</b>, you win the bet times the payout. If not, you lose the bet.</p>
-  </section>
-  <section id="inv" class="tab">
-    <div class="row" style="margin-bottom:12px">
-      <button class="btn gold" style="width:auto" onclick="sellAll()">Sell Everything</button>
-      <button class="btn" style="width:auto" onclick="sellAll('Common')">Sell All Commons</button>
-      <span class="muted" id="invWorth"></span>
+
+<style>
+.pack{text-align:center;position:relative}
+.packArt{display:block;width:100%;max-width:200px;margin:0 auto;filter:drop-shadow(0 12px 18px #000c);transition:transform .2s}
+.pack:hover .packArt{transform:translateY(-6px) rotate(-2deg)}
+.shine{animation:shine 3.5s ease-in-out infinite}
+@keyframes shine{0%{transform:translateX(-80px)}60%,100%{transform:translateX(300px)}}
+.pack h3{margin:6px 0 0;font-size:24px}
+.price{font-size:18px;font-weight:800;color:var(--gold)}
+.bet{margin-top:8px;display:flex;gap:6px}
+.bet select,.bet input{flex:1;background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px;font-size:16px;min-height:44px}
+.shake{animation:shake .7s ease}
+@keyframes shake{0%,100%{transform:none}20%,60%{transform:translateX(-10px) rotate(-4deg)}40%,80%{transform:translateX(10px) rotate(4deg)}}
+</style>
+<section id="packs" class="tab on">
+  <div class="grid" id="packGrid"></div>
+  <p class="muted">Bet tip: pick a rarity and an amount before you open. If you pull that rarity <b>or better</b>, you win the bet times the payout. If not, you lose the bet.</p>
+</section>
+
+<style>
+.r-Common{color:#c9c3b4}.r-Uncommon{color:#7dff6a}.r-Rare{color:#5cb8ff}.r-Epic{color:#c77dff}.r-Legendary{color:#ffae2b}.r-Mythic{color:#ff3b5c;text-shadow:0 0 10px #ff3b5c}
+.item{display:flex;align-items:center;gap:12px;border:2px solid var(--c);border-radius:14px;padding:10px;background:radial-gradient(circle at 15% 50%,color-mix(in srgb,var(--c) 22%,transparent),#110e1a 60%);box-shadow:0 0 14px color-mix(in srgb,var(--c) 35%,transparent)}
+.item svg{width:64px;height:64px;flex:none;filter:drop-shadow(0 0 8px var(--c))}
+.item .info{flex:1}
+.item .btn{width:auto;margin:0;padding:8px 12px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+</style>
+<section id="inv" class="tab">
+  <div class="row" style="margin-bottom:14px">
+    <button class="btn gold" style="width:auto" onclick="sellAll()">Sell everything</button>
+    <button class="btn" style="width:auto" onclick="sellAll('Common')">Sell all commons</button>
+    <span class="muted" id="invWorth"></span>
+  </div>
+  <div class="grid" id="invGrid"></div>
+</section>
+
+<section id="upg" class="tab"><div class="grid" id="upgGrid"></div></section>
+
+<style>
+#court{display:block;width:100%;max-width:820px;border-radius:14px;border:2px solid var(--line);background:#0b0916}
+#meterWrap{position:relative;height:30px;background:linear-gradient(#1a1428,#0d0a16);border-radius:15px;overflow:hidden;margin:14px 0;border:2px solid #4a3c6e;max-width:820px}
+#green{position:absolute;top:0;bottom:0;background:linear-gradient(#b4ff9e,#3fd12c);box-shadow:0 0 18px #7dff6a}
+#needle{position:absolute;top:-2px;bottom:-2px;width:6px;background:#fff;border-radius:3px;box-shadow:0 0 10px #fff}
+#bbMsg{font:26px Creepster,cursive;letter-spacing:1px}
+</style>
+<section id="sports" class="tab">
+  <div class="card">
+    <h2 style="margin:0 0 4px;font-size:32px;color:#ff8a1e">Graveyard Hoops <span class="muted" style="font:600 16px Inter">· <i class="coin"></i>10 a shot</span></h2>
+    <p class="muted" style="margin-top:0">Press <b>Shoot</b> (or Space) to stop the meter. Land in the <b style="color:var(--slime)">green</b> for a perfect shot. A make pays <i class="coin"></i>25. Make 3 in a row for a <i class="coin"></i>50 streak bonus.</p>
+    <canvas id="court" width="820" height="440"></canvas>
+    <div id="meterWrap"><div id="green"></div><div id="needle"></div></div>
+    <div class="row">
+      <button class="btn" style="width:auto;padding:12px 34px" id="shootBtn" onclick="shoot()">Shoot (10)</button>
+      <span id="bbMsg"></span>
+      <span class="muted">Streak: <b id="streak">0</b> · Makes: <b id="makes">0</b></span>
     </div>
-    <div class="grid" id="invGrid"></div>
-  </section>
-  <section id="upg" class="tab"><div class="grid" id="upgGrid"></div></section>
-  <section id="sports" class="tab">
-    <div class="card">
-      <h2 style="margin-top:0">🏀 Basketball — 🪙10 a shot</h2>
-      <p class="muted">Press <b>Shoot</b> (or Space) to stop the meter. Land in the <b style="color:var(--green)">green</b> for a perfect shot. A make pays 🪙25. Make 3 in a row for a +🪙50 streak bonus!</p>
-      <canvas id="court" width="700" height="380"></canvas>
-      <div id="meterWrap"><div id="green"></div><div id="needle"></div></div>
-      <div class="row">
-        <button class="btn" style="width:auto;padding:12px 30px" id="shootBtn" onclick="shoot()">Shoot (🪙10)</button>
-        <span id="bbMsg" style="font-weight:800;font-size:18px"></span>
-        <span class="muted">Streak: <b id="streak">0</b> · Makes: <b id="makes">0</b></span>
-      </div>
-    </div>
-  </section>
-  <section id="odds" class="tab"><div class="card" id="oddsBox"></div></section>
-</main>
+  </div>
+</section>
+
+<style>
+table{width:100%;border-collapse:collapse;font-size:15px}td,th{padding:8px;border-bottom:1px solid var(--line);text-align:left}
+</style>
+<section id="odds" class="tab"><div class="card" id="oddsBox"></div></section>
+
+<style>
+#reveal{position:fixed;inset:0;background:#000d;display:none;align-items:center;justify-content:center;z-index:20;padding:16px}
+#reveal.on{display:flex}
+.revealBox{position:relative;overflow:hidden;background:radial-gradient(circle at 50% 35%,#2a1f45,#0c0914 70%);border:3px solid var(--c);border-radius:22px;padding:26px 34px;text-align:center;min-width:min(320px,100%);max-height:92vh;overflow-y:auto;box-shadow:0 0 40px var(--c);animation:pop .5s ease}
+.rays{position:absolute;left:50%;top:150px;width:700px;height:700px;margin:-350px 0 0 -350px;z-index:0;opacity:.35;
+ background:repeating-conic-gradient(var(--c) 0 6deg,transparent 6deg 20deg);border-radius:50%;
+ -webkit-mask:radial-gradient(circle,#000 10%,transparent 60%);mask:radial-gradient(circle,#000 10%,transparent 60%);animation:spin 14s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.revealBox>*{position:relative;z-index:1}
+.revealBox svg.big{width:190px;height:190px;filter:drop-shadow(0 0 22px var(--c));animation:float 2.4s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-8px)}}
+.revealBox h2{margin:4px 0;font-size:40px}
+@keyframes pop{0%{transform:scale(.3) rotate(-8deg);opacity:0}70%{transform:scale(1.07)}100%{transform:none}}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#120e1ef2;border:1px solid var(--line);padding:12px 20px;border-radius:12px;font-weight:700;display:none;z-index:30}
+</style>
 <div id="reveal" onclick="closeReveal()"><div class="revealBox" id="revealBox"></div></div>
 <div id="toast"></div>
 
 <script>
-const RAR = ["Common","Uncommon","Rare","Epic","Legendary","Mythic"];
-const BASE_ODDS = [60,25,10,4,0.9,0.1];          // percent
-const VALUE_MULT = [0.3,0.7,2,5,15,50];         // times the pack price
-const BET_PAY = {Uncommon:2.5, Rare:6, Epic:18, Legendary:90, Mythic:800};
+{
+/* ================= ART ================= */
+let UID=0;
+function shade(hex,amt){ // amt -1..1
+  let n=parseInt(hex.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;
+  const t=amt<0?0:255,p=Math.abs(amt);
+  r=Math.round(r+(t-r)*p);g=Math.round(g+(t-g)*p);b=Math.round(b+(t-b)*p);
+  return "#"+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1);
+}
+const rad=(id,c,cx=35,cy=30,r=75)=>`<radialGradient id="${id}" cx="${cx}%" cy="${cy}%" r="${r}%">${c.map((s,i)=>`<stop offset="${i/(c.length-1)*100}%" stop-color="${s}"/>`).join("")}</radialGradient>`;
+const lin=(id,c,x2=0,y2=1)=>`<linearGradient id="${id}" x1="0" y1="0" x2="${x2}" y2="${y2}">${c.map((s,i)=>`<stop offset="${i/(c.length-1)*100}%" stop-color="${s}"/>`).join("")}</linearGradient>`;
+const blur=(id,s=3)=>`<filter id="${id}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${s}"/></filter>`;
 
-const PACKS = [
-  {id:"starter", name:"Starter Pack", cost:500,  emoji:"📦", color:"#5a6178",
-   items:["🧦 Lucky Sock","🥄 Shiny Spoon","🎈 Red Balloon","🕶️ Cool Shades","👑 Tiny Crown","🦄 Golden Unicorn"]},
-  {id:"sports", name:"Sports Pack", cost:750, emoji:"⚾", color:"#2f7a45",
-   items:["🧢 Team Cap","🥎 Softball","🥊 Boxing Gloves","🏆 Mini Trophy","💍 Champ Ring","🐐 The GOAT Card"]},
-  {id:"candy", name:"Candy Pack", cost:1000, emoji:"🍬", color:"#b3477d",
-   items:["🍭 Lollipop","🍫 Choco Bar","🧁 Cupcake","🍩 Glazed Donut","🎂 Mega Cake","🍬 Rainbow Candy"]},
-  {id:"pets", name:"Pet Pack", cost:1500, emoji:"🐶", color:"#a0702b",
-   items:["🐹 Hamster","🐱 Kitty","🐶 Good Dog","🦊 Fox","🐉 Baby Dragon","🐕‍🦺 Golden Cash Dog"]},
-  {id:"space", name:"Space Pack", cost:2500, emoji:"🚀", color:"#3a3fa0",
-   items:["🪨 Moon Rock","🛰️ Satellite","👽 Alien","🪐 Ringed Planet","☄️ Comet","🌌 Whole Galaxy"]},
-  {id:"dragon", name:"Dragon Pack", cost:5000, emoji:"🐲", color:"#9a2b2b",
-   items:["🥚 Dragon Egg","🔥 Fire Scale","🗡️ Dragon Blade","🛡️ Dragon Shield","🐲 Elder Dragon","🌋 Volcano King"]},
-  {id:"diamond", name:"Diamond Pack", cost:10000, emoji:"💎", color:"#2b8a9a",
-   items:["💠 Crystal","💎 Diamond","💰 Money Bag","🏎️ Gold Car","🏰 Castle","🌟 Star of Fortune"]},
+function icon(kind,a,b,attrs='class="ico"'){
+  const u="i"+(UID++);let d="",s="";
+  switch(kind){
+  case"skull":
+    d=rad(u+"s",["#ffffff",a,shade(a,-.55)],38,28,80)+blur(u+"f",2.5);
+    s=`<ellipse cx="50" cy="94" rx="26" ry="4" fill="#000" opacity=".5"/>
+    <path d="M50 10C28 10 16 26 16 44c0 10 4 17 10 21v12c0 4 3 7 7 7h34c4 0 7-3 7-7V65c6-4 10-11 10-21 0-18-12-34-34-34z" fill="url(#${u}s)" stroke="${shade(a,-.7)}" stroke-width="1.2"/>
+    <ellipse cx="37" cy="47" rx="9" ry="10" fill="#140707"/><ellipse cx="63" cy="47" rx="9" ry="10" fill="#140707"/>
+    <circle cx="37" cy="48" r="4" fill="${b}" filter="url(#${u}f)"/><circle cx="63" cy="48" r="4" fill="${b}" filter="url(#${u}f)"/>
+    <circle cx="37" cy="48" r="2" fill="${b}"/><circle cx="63" cy="48" r="2" fill="${b}"/>
+    <path d="M50 56l-5 10h10z" fill="#1d0b0b"/>
+    <path d="M34 73h32M38 70v14M44 70v14M50 70v14M56 70v14M62 70v14" stroke="${shade(a,-.65)}" stroke-width="1.6"/>
+    <path d="M58 13l-4 10 5 6-3 8" stroke="${shade(a,-.6)}" fill="none" stroke-width="1.3"/>
+    <ellipse cx="34" cy="24" rx="9" ry="5" fill="#fff" opacity=".35" transform="rotate(-25 34 24)"/>`;break;
+  case"ghost":
+    d=rad(u+"g",["#ffffff",shade(a,.5),a],40,25,85)+blur(u+"f",5);
+    {const p="M50 10C27 10 19 30 19 52v34q6-7 12 0t12 0q6-7 12 0t12 0q6-7 12 0V52C81 30 73 10 50 10z";
+    s=`<path d="${p}" fill="${a}" opacity=".7" filter="url(#${u}f)"/><path d="${p}" fill="url(#${u}g)" opacity=".93"/>
+    <ellipse cx="39" cy="42" rx="6" ry="9" fill="#0d0b16"/><ellipse cx="61" cy="42" rx="6" ry="9" fill="#0d0b16"/>
+    <circle cx="39" cy="44" r="2.4" fill="${b}"/><circle cx="61" cy="44" r="2.4" fill="${b}"/>
+    <ellipse cx="50" cy="62" rx="7" ry="9" fill="#0d0b16"/>
+    <ellipse cx="36" cy="22" rx="8" ry="4" fill="#fff" opacity=".6" transform="rotate(-30 36 22)"/>`;}break;
+  case"pumpkin":
+    d=rad(u+"p",[shade(a,.45),a,shade(a,-.6)],38,30,80)+blur(u+"f",3);
+    s=`<ellipse cx="50" cy="92" rx="30" ry="4" fill="#000" opacity=".5"/>
+    <ellipse cx="29" cy="58" rx="17" ry="29" fill="url(#${u}p)"/><ellipse cx="71" cy="58" rx="17" ry="29" fill="url(#${u}p)"/>
+    <ellipse cx="40" cy="58" rx="17" ry="32" fill="url(#${u}p)"/><ellipse cx="60" cy="58" rx="17" ry="32" fill="url(#${u}p)"/>
+    <ellipse cx="50" cy="58" rx="16" ry="33" fill="url(#${u}p)"/>
+    <path d="M47 27c0-8 2-14 8-18l4 3c-4 4-5 9-5 15z" fill="#3d4a1c" stroke="#1d2408"/>
+    <g fill="${b}"><path d="M30 50l9-10 7 12zM70 50l-9-10-7 12zM50 55l-5 8h10z" filter="url(#${u}f)"/>
+    <path d="M30 50l9-10 7 12zM70 50l-9-10-7 12zM50 55l-5 8h10z"/>
+    <path d="M27 68q23 14 46 0l-4 9-5-4-5 6-5-5-4 5-5-6-5 4-5-6-4 5z" filter="url(#${u}f)"/>
+    <path d="M27 68q23 14 46 0l-4 9-5-4-5 6-5-5-4 5-5-6-5 4-5-6-4 5z"/></g>
+    <ellipse cx="36" cy="38" rx="6" ry="10" fill="#fff" opacity=".22"/>`;break;
+  case"bat":
+    d=lin(u+"w",[shade(a,.15),"#0c0812"],0,1)+blur(u+"f",2);
+    s=`<path d="M50 44C40 28 24 26 6 34c8 4 10 10 8 17 6-4 12-2 14 4 4-6 10-6 14 0l8 5 8-5c4-6 10-6 14 0 2-6 8-8 14-4-2-7 0-13 8-17-18-8-34-6-44 10z" fill="url(#${u}w)" stroke="${shade(a,-.3)}" stroke-width="1"/>
+    <path d="M18 38l12 14M30 33l10 20M82 38L70 52M70 33L60 53" stroke="${a}" stroke-width=".8" opacity=".6"/>
+    <ellipse cx="50" cy="52" rx="8" ry="13" fill="#140d1c"/><path d="M43 42l2-9 4 6zM57 42l-2-9-4 6z" fill="#140d1c"/>
+    <circle cx="46.5" cy="46" r="2.2" fill="${b}" filter="url(#${u}f)"/><circle cx="53.5" cy="46" r="2.2" fill="${b}" filter="url(#${u}f)"/>
+    <circle cx="46.5" cy="46" r="1.3" fill="${b}"/><circle cx="53.5" cy="46" r="1.3" fill="${b}"/>
+    <path d="M47 53l1 3 1-3M51 53l1 3 1-3" stroke="#fff" stroke-width=".8" fill="none"/>`;break;
+  case"candle":
+    d=lin(u+"w",[shade(a,-.35),shade(a,.3),a,shade(a,-.45)],1,0)+lin(u+"fl",["#ffffff","#fff3a0",b],0,1)+rad(u+"h",[b,"transparent"],50,50,50)+blur(u+"f",2);
+    s=`<circle cx="50" cy="30" r="30" fill="url(#${u}h)" opacity=".55"/>
+    <ellipse cx="50" cy="90" rx="24" ry="5" fill="#2a2433"/><ellipse cx="50" cy="88" rx="22" ry="4.5" fill="#4a4258"/>
+    <path d="M37 44h26v42H37z" fill="url(#${u}w)"/>
+    <path d="M37 44c3 0 3 10 6 10s2-10 6-10 2 16 6 16 3-16 8-16" fill="${shade(a,.15)}"/>
+    <ellipse cx="50" cy="44" rx="13" ry="3" fill="${shade(a,.35)}"/>
+    <path d="M50 44v-6" stroke="#222" stroke-width="1.6"/>
+    <path d="M50 12c-7 10-8 19 0 27 8-8 7-17 0-27z" fill="url(#${u}fl)" filter="url(#${u}f)"/>
+    <path d="M50 18c-4 7-5 13 0 19 5-6 4-12 0-19z" fill="url(#${u}fl)"/>`;break;
+  case"potion":
+    d=lin(u+"l",[shade(a,.3),a,shade(a,-.5)],0,1)+`<clipPath id="${u}c"><circle cx="50" cy="62" r="25"/></clipPath>`+rad(u+"h",[a,"transparent"],50,60,50);
+    s=`<circle cx="50" cy="62" r="40" fill="url(#${u}h)" opacity=".35"/>
+    <rect x="42" y="18" width="16" height="24" rx="3" fill="#ffffff22" stroke="#ffffffaa" stroke-width="1.5"/>
+    <rect x="40" y="10" width="20" height="11" rx="3" fill="#8a5a2e" stroke="#4a2c12"/>
+    <circle cx="50" cy="62" r="26" fill="#ffffff14" stroke="#ffffffb0" stroke-width="2"/>
+    <g clip-path="url(#${u}c)"><path d="M20 58q15-6 30 0t30 0V95H20z" fill="url(#${u}l)"/>
+    <circle cx="42" cy="74" r="3" fill="#fff" opacity=".5"/><circle cx="56" cy="68" r="2" fill="#fff" opacity=".5"/><circle cx="50" cy="82" r="2.5" fill="#fff" opacity=".4"/></g>
+    <path d="M33 50a20 20 0 0 1 12-10" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/>
+    <path d="M44 34h12" stroke="${b}" stroke-width="3"/>`;break;
+  case"tomb":
+    d=lin(u+"t",[shade(a,.35),a,shade(a,-.5)],1,1);
+    s=`<ellipse cx="50" cy="90" rx="36" ry="6" fill="#0d0a12"/>
+    <path d="M26 90V42q0-28 24-28t24 28v48z" fill="url(#${u}t)" stroke="${shade(a,-.6)}" stroke-width="1.5"/>
+    <path d="M31 88V43q0-24 19-24" stroke="#fff" opacity=".18" stroke-width="2" fill="none"/>
+    <text x="50" y="52" text-anchor="middle" font-family="Creepster,serif" font-size="17" fill="${shade(a,-.65)}">RIP</text>
+    <path d="M38 62h24M40 68h20" stroke="${shade(a,-.55)}" stroke-width="2"/>
+    <path d="M60 20l-5 12 6 8-4 10" stroke="${shade(a,-.7)}" fill="none" stroke-width="1.4"/>
+    <path d="M18 92c4-8 6-8 8-2 2-9 5-9 6 0 3-7 6-6 7 1M60 92c2-8 5-9 7-1 2-7 5-7 6 0 3-6 6-5 8 1" stroke="${b}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;break;
+  case"eye":
+    d=rad(u+"e",["#ffffff","#efe0d0","#b98a80"],40,35,70)+rad(u+"i",[shade(a,.5),a,shade(a,-.7)],50,50,55);
+    s=`<circle cx="50" cy="50" r="36" fill="url(#${u}e)"/>
+    <path d="M16 46q12 2 20 6M18 62q10-4 18-4M84 40q-12 4-20 10M82 64q-10-2-18-6M30 22q6 10 10 16M70 80q-4-8-8-12" stroke="${b}" stroke-width="1.3" fill="none" opacity=".8"/>
+    <circle cx="50" cy="50" r="16" fill="url(#${u}i)"/>
+    <path d="M50 34v32M34 50h32M39 39l22 22M61 39L39 61" stroke="${shade(a,-.5)}" stroke-width=".6" opacity=".6"/>
+    <ellipse cx="50" cy="50" rx="4" ry="9" fill="#050305"/>
+    <circle cx="43" cy="42" r="4" fill="#fff" opacity=".9"/><circle cx="56" cy="57" r="1.6" fill="#fff" opacity=".6"/>`;break;
+  case"spider":
+    d=rad(u+"b",[shade(a,.4),a,"#050308"],38,30,80)+blur(u+"f",1.5);
+    s=`<g stroke="#120d18" stroke-width="3" fill="none" stroke-linecap="round">
+    <path d="M44 48L26 34 14 44M44 52L22 48 10 60M45 56L26 62 18 80M46 60L36 74 34 92M56 48l18-14 12 10M56 52l22-4 12 12M55 56l19 6 8 18M54 60l10 14 2 18"/></g>
+    <ellipse cx="50" cy="66" rx="15" ry="19" fill="url(#${u}b)"/><circle cx="50" cy="44" r="10" fill="url(#${u}b)"/>
+    <path d="M45 60h10l-5 6 5 6H45l5-6z" fill="${b}"/>
+    <g fill="${b}" filter="url(#${u}f)"><circle cx="46" cy="42" r="1.8"/><circle cx="54" cy="42" r="1.8"/><circle cx="48" cy="38" r="1.2"/><circle cx="52" cy="38" r="1.2"/></g>
+    <path d="M50 5v29" stroke="#ffffff66" stroke-width=".8"/>`;break;
+  case"coffin":
+    d=lin(u+"c",[shade(a,.3),a,shade(a,-.55)],1,0);
+    s=`<ellipse cx="50" cy="94" rx="26" ry="4" fill="#000" opacity=".5"/>
+    <path d="M37 6h26l14 24-11 62H34L23 30z" fill="url(#${u}c)" stroke="${shade(a,-.7)}" stroke-width="2"/>
+    <path d="M39 11h22l11 19-9 56H37L28 30z" fill="none" stroke="${b}" stroke-width="1.5" opacity=".8"/>
+    <path d="M47 26h6v14h10v6H53v22h-6V46H37v-6h10z" fill="${b}"/>
+    <path d="M30 26l8-16" stroke="#fff" opacity=".25" stroke-width="2"/>`;break;
+  case"crystal":
+    d=rad(u+"c",["#ffffff",shade(a,.3),a,shade(a,-.7)],38,30,80)+lin(u+"s",[shade(b,.3),b,shade(b,-.6)],0,1)+blur(u+"f",6);
+    s=`<circle cx="50" cy="44" r="30" fill="${a}" opacity=".6" filter="url(#${u}f)"/>
+    <path d="M30 76h40l6 14H24z" fill="url(#${u}s)"/><path d="M34 70h32l-2 8H36z" fill="${shade(b,-.3)}"/>
+    <circle cx="50" cy="44" r="28" fill="url(#${u}c)"/>
+    <path d="M36 50q10-14 22-6t6 14M40 36q8-6 16 0" stroke="#fff" stroke-width="1.6" fill="none" opacity=".5"/>
+    <ellipse cx="40" cy="31" rx="8" ry="5" fill="#fff" opacity=".7" transform="rotate(-30 40 31)"/>`;break;
+  case"moon":
+    d=rad(u+"m",["#ffffff",a,shade(a,-.45)],40,35,75)+rad(u+"h",[a,"transparent"],50,50,50)+`<mask id="${u}k"><rect width="100" height="100" fill="#fff"/><circle cx="${b==="full"?200:66}" cy="38" r="28" fill="#000"/></mask>`;
+    s=`<circle cx="50" cy="50" r="48" fill="url(#${u}h)" opacity=".45"/>
+    <g mask="url(#${u}k)"><circle cx="48" cy="50" r="32" fill="url(#${u}m)"/>
+    <circle cx="36" cy="44" r="6" fill="${shade(a,-.25)}" opacity=".6"/><circle cx="44" cy="66" r="4" fill="${shade(a,-.25)}" opacity=".6"/><circle cx="56" cy="56" r="3" fill="${shade(a,-.25)}" opacity=".5"/></g>`;break;
+  case"key":
+    d=lin(u+"k",[shade(a,.55),a,shade(a,-.55),shade(a,.2)],1,1);
+    s=`<g transform="rotate(-35 50 50)"><circle cx="30" cy="50" r="15" fill="none" stroke="url(#${u}k)" stroke-width="7"/>
+    <circle cx="30" cy="50" r="6" fill="none" stroke="url(#${u}k)" stroke-width="2.5"/>
+    <rect x="44" y="46" width="44" height="8" rx="2" fill="url(#${u}k)"/>
+    <path d="M74 54h6v12h-6zM84 54h5v9h-5zM64 54h5v7h-5z" fill="url(#${u}k)"/>
+    <path d="M46 47h40" stroke="#fff" opacity=".5" stroke-width="1.2"/></g>`;break;
+  case"cauldron":
+    d=rad(u+"p",["#5a5468","#24202e","#07060a"],35,30,80)+rad(u+"b",["#ffffff",a,shade(a,-.4)],50,40,60)+blur(u+"f",4);
+    s=`<path d="M30 92l6-10M70 92l-6-10" stroke="#111" stroke-width="5"/>
+    <path d="M38 94c-2-8 4-10 6-16 2 6 8 8 4 16zM56 94c-2-8 4-10 6-16 2 6 8 8 4 16z" fill="#ff7a1a"/>
+    <ellipse cx="50" cy="44" rx="34" ry="14" fill="${a}" opacity=".7" filter="url(#${u}f)"/>
+    <path d="M14 46q0 40 36 40t36-40z" fill="url(#${u}p)"/>
+    <ellipse cx="50" cy="46" rx="36" ry="9" fill="#2e2a38" stroke="#4d4758" stroke-width="2"/>
+    <ellipse cx="50" cy="46" rx="31" ry="6" fill="url(#${u}b)"/>
+    <circle cx="40" cy="40" r="5" fill="${shade(a,.3)}" stroke="${shade(a,.6)}"/><circle cx="58" cy="37" r="3.5" fill="${shade(a,.3)}" stroke="${shade(a,.6)}"/><circle cx="50" cy="30" r="2.5" fill="${shade(a,.3)}"/><circle cx="62" cy="24" r="1.8" fill="${shade(a,.3)}"/>
+    <path d="M24 56q2 16 14 22" stroke="#fff" opacity=".15" stroke-width="3" fill="none"/>`;break;
+  case"book":
+    d=lin(u+"c",[shade(a,.25),a,shade(a,-.55)],1,1)+blur(u+"f",2.5);
+    s=`<path d="M26 14h50v74H26z" fill="#e8dcc0"/><path d="M28 16h50v74H28z" fill="#cbb994"/>
+    <path d="M22 10h52a4 4 0 0 1 4 4v70a4 4 0 0 1-4 4H22z" fill="url(#${u}c)" stroke="${shade(a,-.7)}" stroke-width="1.5"/>
+    <path d="M22 10h8v78h-8z" fill="${shade(a,-.4)}"/>
+    <path d="M34 14h40v70H34z" fill="none" stroke="${b}" stroke-width="1.5" opacity=".8"/>
+    <ellipse cx="54" cy="49" rx="14" ry="9" fill="none" stroke="${b}" stroke-width="2.2"/>
+    <circle cx="54" cy="49" r="5" fill="${b}" filter="url(#${u}f)"/><circle cx="54" cy="49" r="3.4" fill="${b}"/><circle cx="54" cy="49" r="1.4" fill="#000"/>
+    <path d="M70 12h6v8zM70 86h6v-8z" fill="${b}"/>`;break;
+  case"crown":
+    d=lin(u+"g",[shade(a,.6),a,shade(a,-.5),shade(a,.2)],0,1)+blur(u+"f",2);
+    s=`<ellipse cx="50" cy="86" rx="32" ry="5" fill="#000" opacity=".5"/>
+    <path d="M16 72L12 30l20 18 18-30 18 30 20-18-4 42z" fill="url(#${u}g)" stroke="${shade(a,-.7)}" stroke-width="1.5"/>
+    <rect x="14" y="70" width="72" height="14" rx="3" fill="url(#${u}g)" stroke="${shade(a,-.7)}" stroke-width="1.5"/>
+    <g fill="${b}"><circle cx="32" cy="77" r="4"/><circle cx="50" cy="77" r="5"/><circle cx="68" cy="77" r="4"/><circle cx="50" cy="50" r="5" filter="url(#${u}f)"/><circle cx="50" cy="50" r="4"/></g>
+    <circle cx="12" cy="30" r="3.5" fill="${shade(a,.4)}"/><circle cx="50" cy="18" r="3.5" fill="${shade(a,.4)}"/><circle cx="88" cy="30" r="3.5" fill="${shade(a,.4)}"/>
+    <path d="M20 66l-2-28" stroke="#fff" opacity=".4" stroke-width="2"/>`;break;
+  case"gem":
+  default:
+    d=rad(u+"h",[a,"transparent"],50,50,50);
+    s=`<circle cx="50" cy="52" r="46" fill="url(#${u}h)" opacity=".4"/>
+    <path d="M30 18h40l16 20-36 52-36-52z" fill="${a}"/>
+    <path d="M30 18l8 20h24l8-20z" fill="${shade(a,.35)}"/><path d="M14 38h24l12 52z" fill="${shade(a,-.25)}"/>
+    <path d="M86 38H62L50 90z" fill="${shade(a,-.45)}"/><path d="M38 38h24L50 90z" fill="${shade(a,.1)}"/>
+    <path d="M30 18l-16 20h24zM70 18l16 20H62z" fill="${shade(a,.15)}"/>
+    <path d="M34 22l6 12" stroke="#fff" stroke-width="2.5" opacity=".8"/>`;
+  }
+  return `<svg viewBox="0 0 100 100" ${attrs}><defs>${d}</defs>${s}</svg>`;
+}
+
+/* ================= DATA ================= */
+const RAR=["Common","Uncommon","Rare","Epic","Legendary","Mythic"];
+const RCOL={Common:"#c9c3b4",Uncommon:"#7dff6a",Rare:"#5cb8ff",Epic:"#c77dff",Legendary:"#ffae2b",Mythic:"#ff3b5c"};
+const BASE_ODDS=[60,25,10,4,0.9,0.1];
+const VALUE_MULT=[0.3,0.7,2,5,15,50];
+const BET_PAY={Uncommon:2.5,Rare:6,Epic:18,Legendary:90,Mythic:800};
+
+// each item: [name, art kind, main color, accent color]
+const PACKS=[
+ {id:"grave",name:"Graveyard",cost:500,color:"#4b5566",scene:"tomb",items:[
+   ["Cracked Tombstone","tomb","#8a8f99","#3f6b2a"],["Rusty Key","key","#9a5a2e","#000"],["Grave Candle","candle","#e8e0cc","#ffb347"],
+   ["Grave Spider","spider","#3a2f4a","#ff2a2a"],["Old Bone Skull","skull","#e6dcc2","#7dff6a"],["Golden Skull","skull","#f2c14e","#ff3b5c"]]},
+ {id:"pumpkin",name:"Pumpkin Patch",cost:750,color:"#b4500f",scene:"pumpkin",items:[
+   ["Tiny Pumpkin","pumpkin","#e0751c","#ffe066"],["Night Crow Bat","bat","#5a4a6e","#ffcc33"],["Lantern Candle","candle","#f0a35a","#ff7a1a"],
+   ["Glowing Jack","pumpkin","#ff8a1e","#fff59a"],["Jack's Crown","crown","#ff9a2e","#3fd12c"],["Pumpkin King","pumpkin","#7a2fb0","#7dff6a"]]},
+ {id:"haunt",name:"Haunted House",cost:1000,color:"#3c3366",scene:"ghost",items:[
+   ["Dusty Spellbook","book","#6b4a2e","#d9b36a"],["Creaky Key","key","#8c8c96","#000"],["Spirit Candle","candle","#cfd8e6","#5cd0ff"],
+   ["Little Ghost","ghost","#cfe6ff","#5cb8ff"],["Haunted Orb","crystal","#7aa8ff","#3a3348"],["Phantom King","ghost","#7dff6a","#ff3b5c"]]},
+ {id:"wolf",name:"Werewolf Moon",cost:1500,color:"#2d4a6e",scene:"moon",items:[
+   ["Moon Shard","moon","#d9d4bf","x"],["Wolf Eye","eye","#e0a81a","#c0182a"],["Full Moon","moon","#f2ecd2","full"],
+   ["Beast Skull","skull","#b8ab8c","#ffd34d"],["Silver Key","key","#dfe6f0","#000"],["Blood Moon","moon","#e03a3a","full"]]},
+ {id:"witch",name:"Witch's Brew",cost:2500,color:"#2e6b3a",scene:"cauldron",items:[
+   ["Swamp Potion","potion","#5fd13f","#3a6b2a"],["Brew Spider","spider","#2a5a3a","#7dff6a"],["Night Potion","potion","#a24dff","#5a2a8a"],
+   ["Bubbling Cauldron","cauldron","#7dff6a","#000"],["Crystal Ball","crystal","#c77dff","#4a3a2a"],["Witch Queen's Crown","crown","#7a8a96","#7dff6a"]]},
+ {id:"vamp",name:"Vampire Castle",cost:5000,color:"#6e1020",scene:"bat",items:[
+   ["Plain Coffin","coffin","#5a3a24","#b8a07a"],["Vampire Bat","bat","#8a1a2a","#ff2a2a"],["Blood Ruby","gem","#d1142a","#000"],
+   ["Red Vampire Eye","eye","#d1142a","#7a0a12"],["Vampire Crown","crown","#c0c6d0","#d1142a"],["Dracula's Coffin","coffin","#1a1418","#f2c14e"]]},
+ {id:"demon",name:"Demon Vault",cost:10000,color:"#4a0a3a",scene:"skull",items:[
+   ["Black Candle","candle","#2a2530","#c77dff"],["Demon Eye","eye","#ff3b1a","#ff3b1a"],["Cursed Amethyst","gem","#8a2be2","#000"],
+   ["Shadow Skull","skull","#3d3548","#ff3b5c"],["Soul Crystal","crystal","#ff3b5c","#2a1430"],["Crown of Shadows","crown","#2a2238","#ff3b5c"]]},
+];
+const UPGRADES=[
+ {id:"luck",name:"Lucky Charm",desc:"Better odds of rare stuff on every pack.",base:1500,max:10,art:["eye","#7dff6a","#3fd12c"]},
+ {id:"sell",name:"Grave Robber",desc:"+5% coins every time you sell.",base:1200,max:10,art:["key","#f2c14e","#000"]},
+ {id:"hoop",name:"Bigger Green",desc:"Makes the basketball green zone wider.",base:300,max:6,art:["potion","#7dff6a","#3a6b2a"]},
+ {id:"slow",name:"Slow Meter",desc:"Basketball meter moves slower.",base:400,max:5,art:["candle","#cfd8e6","#5cd0ff"]},
+ {id:"multi",name:"Double Open",desc:"Unlock: open 2 of the same pack at once.",base:8000,max:1,art:["coffin","#5a3a24","#f2c14e"]},
 ];
 
-const UPGRADES = [
-  {id:"luck", name:"🍀 Luck", desc:"Better odds of rare stuff on every pack.", base:1500, max:10},
-  {id:"sell", name:"💸 Sell Bonus", desc:"+5% coins every time you sell.", base:1200, max:10},
-  {id:"hoop", name:"🏀 Bigger Green", desc:"Makes the basketball green zone wider.", base:300, max:6},
-  {id:"slow", name:"🐢 Slow Meter", desc:"Basketball meter moves slower.", base:400, max:5},
-  {id:"multi", name:"📦 Double Open", desc:"Unlock: open 2 of the same pack at once.", base:8000, max:1},
-];
+let S={coins:1000,inv:[],up:{},streak:0,makes:0,nextId:1,best:1000};
+try{const sv=JSON.parse(localStorage.getItem("packRushSave"));if(sv)S=Object.assign(S,sv);}catch(e){}
+const save=()=>{try{localStorage.setItem("packRushSave",JSON.stringify(S));}catch(e){}};
+const lvl=id=>S.up[id]||0;
+const $=id=>document.getElementById(id);
+const C='<i class="coin"></i>';
 
-let S = {coins:1000, inv:[], up:{}, streak:0, makes:0, nextId:1, best:1000};
-try{ const saved = JSON.parse(localStorage.getItem("packRushSave")); if(saved) S = Object.assign(S, saved); }catch(e){}
-function save(){ try{ localStorage.setItem("packRushSave", JSON.stringify(S)); }catch(e){} }
-const lvl = id => S.up[id]||0;
-
+function itemArt(it,attrs){
+  const p=PACKS.find(x=>x.id===it.pid);
+  if(p&&p.items[it.ri]){const [,k,a,b]=p.items[it.ri];return icon(k,a,b,attrs);}
+  return icon("gem",RCOL[it.rarity]||"#888","#000",attrs); // items from the old version
+}
 function odds(){
-  // each luck level moves 3% from Common to the higher rarities (spread by their share)
-  const o = BASE_ODDS.slice();
-  const shift = Math.min(lvl("luck")*3, 30);
-  o[0] -= shift;
-  const rest = BASE_ODDS.slice(1).reduce((a,b)=>a+b,0);
-  for(let i=1;i<o.length;i++) o[i] += shift * BASE_ODDS[i]/rest;
-  return o;
+  const o=BASE_ODDS.slice(),shift=Math.min(lvl("luck")*3,30);o[0]-=shift;
+  const rest=BASE_ODDS.slice(1).reduce((a,b)=>a+b,0);
+  for(let i=1;i<o.length;i++)o[i]+=shift*BASE_ODDS[i]/rest;return o;
 }
-function rollRarity(){
-  const o = odds(); let r = Math.random()*100;
-  for(let i=0;i<o.length;i++){ if(r<o[i]) return i; r-=o[i]; }
-  return 0;
+function rollRarity(){const o=odds();let r=Math.random()*100;for(let i=0;i<o.length;i++){if(r<o[i])return i;r-=o[i];}return 0;}
+const sellPrice=it=>Math.round(it.value*(1+lvl("sell")*0.05));
+function setCoins(n){S.coins=Math.max(0,Math.round(n));if(S.coins>S.best)S.best=S.coins;save();refresh();}
+function toast(t){const el=$("toast");el.innerHTML=t;el.style.display="block";clearTimeout(el._t);el._t=setTimeout(()=>el.style.display="none",2200);}
+
+/* ================= PACK ART ================= */
+function packSVG(p){
+  const u="p"+(UID++);let top="M14 22",bot="";
+  for(let x=14,i=0;x<=186;x+=8,i++)top+=`L${x} ${i%2?14:22}`;
+  for(let x=186,i=0;x>=14;x-=8,i++)bot+=`L${x} ${i%2?262:254}`;
+  const shape=`${top}L186 254${bot}Z`;
+  const [,k,a,b]=p.items[5];
+  return `<svg class="packArt" viewBox="0 0 200 276"><defs>
+   ${lin(u+"b",[shade(p.color,.35),p.color,shade(p.color,-.7)],1,1)}
+   ${lin(u+"s",["transparent","#ffffffaa","transparent"],1,0)}
+   ${rad(u+"v",["transparent","#000000cc"],50,45,75)}
+   ${rad(u+"m",["#fffbe8","#e6ddbf00"],50,50,50)}
+   <clipPath id="${u}c"><path d="${shape}"/></clipPath></defs>
+   <g clip-path="url(#${u}c)">
+    <rect width="200" height="276" fill="url(#${u}b)"/>
+    ${Array.from({length:14},(_,i)=>`<path d="M${i*30-100} 0l120 276" stroke="#ffffff" stroke-opacity=".05" stroke-width="10"/>`).join("")}
+    <circle cx="150" cy="70" r="40" fill="url(#${u}m)" opacity=".5"/><circle cx="150" cy="70" r="15" fill="#f3ecd2" opacity=".85"/>
+    <path d="M0 210q30-20 55-6t50-8 50 4 45-6V276H0z" fill="#000" opacity=".55"/>
+    <path d="M14 212v-20h6v-6h6v6h6v20M160 214v-16q0-8 8-8t8 8v16" fill="#000" opacity=".7"/>
+    <rect width="200" height="276" fill="url(#${u}v)"/>
+    <rect width="200" height="44" fill="#000" opacity=".35"/>
+    <text x="100" y="40" text-anchor="middle" font-family="Creepster,cursive" font-size="24" ${p.name.length>10?'textLength="166" lengthAdjust="spacingAndGlyphs"':""} fill="#f5ead0" stroke="#000" stroke-width="3" paint-order="stroke">${p.name.toUpperCase()}</text>
+    ${icon(k,a,b,`x="40" y="72" width="120" height="120"`)}
+    <rect x="0" y="222" width="200" height="22" fill="#000" opacity=".5"/>
+    <text x="100" y="238" text-anchor="middle" font-family="Inter,sans-serif" font-weight="800" font-size="12" fill="${shade(p.color,.6)}" letter-spacing="2">6 CREEPY RARITIES</text>
+    <rect class="shine" x="-60" y="0" width="50" height="276" fill="url(#${u}s)" transform="skewX(-15)"/>
+   </g>
+   <path d="${shape}" fill="none" stroke="${shade(p.color,.5)}" stroke-width="2.5"/>
+   <path d="M14 30h172M14 246h172" stroke="#ffffff" stroke-opacity=".25" stroke-dasharray="3 4"/>
+  </svg>`;
 }
-const sellPrice = it => Math.round(it.value * (1 + lvl("sell")*0.05));
 
-function setCoins(n){ S.coins = Math.max(0, Math.round(n)); if(S.coins>S.best) S.best=S.coins; document.getElementById("coins").textContent = S.coins.toLocaleString(); save(); refresh(); }
-function toast(t){ const el=document.getElementById("toast"); el.textContent=t; el.style.display="block"; clearTimeout(el._t); el._t=setTimeout(()=>el.style.display="none",2200); }
-
-/* ---------- Packs ---------- */
+/* ================= PACKS ================= */
 function renderPacks(){
-  const g = document.getElementById("packGrid"); g.innerHTML="";
-  PACKS.forEach(p=>{
-    const d=document.createElement("div"); d.className="card pack"; d.id="pk-"+p.id;
-    d.innerHTML = `<div class="art" style="background:${p.color}">${p.emoji}</div>
-      <h3>${p.name}</h3><div class="coins" style="font-size:18px">🪙 ${p.cost.toLocaleString()}</div>
-      <div class="muted">Best pull: ${p.items[5]}</div>
-      <div class="bet">
-        <select id="bt-${p.id}"><option value="">No bet</option>${Object.keys(BET_PAY).map(r=>`<option value="${r}">${r}+ (x${BET_PAY[r]})</option>`).join("")}</select>
-        <input id="ba-${p.id}" type="number" min="0" placeholder="Bet 🪙">
-      </div>
-      <button class="btn" data-open="${p.id}" data-n="1">Open</button>
-      ${lvl("multi")?`<button class="btn gold" data-open="${p.id}" data-n="2">Open x2 (🪙${(p.cost*2).toLocaleString()})</button>`:""}`;
-    g.appendChild(d);
-  });
-  g.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>openPack(b.dataset.open, +b.dataset.n));
+  const g=$("packGrid");
+  g.innerHTML=PACKS.map(p=>`<div class="card pack" id="pk-${p.id}">${packSVG(p)}
+    <h3>${p.name}</h3><div class="price">${C}${p.cost.toLocaleString()}</div>
+    <div class="muted">Best pull: <span class="r-Mythic">${p.items[5][0]}</span></div>
+    <div class="bet"><select id="bt-${p.id}" aria-label="Bet rarity"><option value="">No bet</option>${Object.keys(BET_PAY).map(r=>`<option value="${r}">${r}+ (x${BET_PAY[r]})</option>`).join("")}</select>
+    <input id="ba-${p.id}" type="number" min="0" placeholder="Bet" aria-label="Bet amount"></div>
+    <button class="btn" data-open="${p.id}" data-n="1">Open</button>
+    ${lvl("multi")?`<button class="btn gold" data-open="${p.id}" data-n="2">Open x2 (${(p.cost*2).toLocaleString()})</button>`:""}</div>`).join("");
+  g.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>openPack(b.dataset.open,+b.dataset.n));
   refresh();
 }
-function openPack(id, n){
-  const p = PACKS.find(x=>x.id===id);
-  const betR = document.getElementById("bt-"+id).value;
-  let bet = Math.floor(+document.getElementById("ba-"+id).value||0);
-  if(!betR) bet = 0;
-  const total = p.cost*n + bet;
-  if(S.coins < total){ toast("Not enough coins!"); return; }
-  setCoins(S.coins - total);
+function openPack(id,n){
+  const p=PACKS.find(x=>x.id===id),betR=$("bt-"+id).value;
+  let bet=betR?Math.floor(+$("ba-"+id).value||0):0;
+  if(S.coins<p.cost*n+bet){toast("Not enough coins!");return;}
+  S.coins-=p.cost*n+bet;
   const pulls=[];
-  for(let i=0;i<n;i++){
-    const r = rollRarity();
-    const it = {id:S.nextId++, name:p.items[r], rarity:RAR[r], value:Math.round(p.cost*VALUE_MULT[r]*(0.85+Math.random()*0.3)), pack:p.name};
-    S.inv.push(it); pulls.push({it,r});
-  }
+  for(let i=0;i<n;i++){const r=rollRarity();
+    const it={id:S.nextId++,name:p.items[r][0],rarity:RAR[r],value:Math.round(p.cost*VALUE_MULT[r]*(0.85+Math.random()*0.3)),pack:p.name,pid:p.id,ri:r};
+    S.inv.push(it);pulls.push({it,r});}
   let betMsg="";
-  if(bet>0){
-    const need = RAR.indexOf(betR);
-    const best = Math.max(...pulls.map(x=>x.r));
-    if(best>=need){ const win=Math.round(bet*BET_PAY[betR]); setCoins(S.coins+win); betMsg=`<p style="color:var(--green);font-weight:800">BET WON! +🪙${win.toLocaleString()}</p>`; }
-    else betMsg=`<p style="color:var(--red);font-weight:800">Bet lost (−🪙${bet.toLocaleString()})</p>`;
-  }
-  save();
-  const card=document.getElementById("pk-"+id); card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake");
-  setTimeout(()=>showReveal(pulls, betMsg), 650);
-  refresh();
+  if(bet>0){const best=Math.max(...pulls.map(x=>x.r));
+    if(best>=RAR.indexOf(betR)){const w=Math.round(bet*BET_PAY[betR]);S.coins+=w;betMsg=`<p style="color:var(--slime);font-weight:800">BET WON! +${C}${w.toLocaleString()}</p>`;}
+    else betMsg=`<p style="color:#ff5a6e;font-weight:800">Bet lost (−${C}${bet.toLocaleString()})</p>`;}
+  setCoins(S.coins);
+  const card=$("pk-"+id);card.classList.remove("shake");void card.offsetWidth;card.classList.add("shake");
+  setTimeout(()=>showReveal(pulls,betMsg),650);
 }
-function showReveal(pulls, betMsg){
-  const top = pulls.reduce((a,b)=>b.r>a.r?b:a);
-  const box=document.getElementById("revealBox");
-  box.className="revealBox b-"+top.it.rarity;
-  box.innerHTML = pulls.map(({it})=>{
-    const [e,...nm]=it.name.split(" ");
-    return `<div class="big">${e}</div><h2 class="r-${it.rarity}" style="margin:4px 0">${it.rarity.toUpperCase()}</h2>
-      <h3 style="margin:4px 0">${nm.join(" ")}</h3><div class="coins" style="font-size:18px">Worth 🪙${sellPrice(it).toLocaleString()}</div>
-      <button class="btn gold" style="width:auto" onclick="event.stopPropagation();sellOne(${it.id});closeReveal()">Sell now</button>`;
-  }).join("<hr style='border-color:#33366a'>") + betMsg + `<p class="muted">Tap anywhere to keep it</p>`;
-  document.getElementById("reveal").classList.add("on");
+function showReveal(pulls,betMsg){
+  const top=pulls.reduce((a,b)=>b.r>a.r?b:a),box=$("revealBox");
+  box.style.setProperty("--c",RCOL[top.it.rarity]);
+  box.innerHTML=`<div class="rays"></div>`+pulls.map(({it})=>`<div>${itemArt(it,'class="big"')}
+    <h2 class="r-${it.rarity}">${it.rarity}</h2><div style="font-size:20px;font-weight:800">${it.name}</div>
+    <div class="price" style="margin:6px 0">Worth ${C}${sellPrice(it).toLocaleString()}</div>
+    <button class="btn gold" style="width:auto" onclick="event.stopPropagation();sellOne(${it.id});closeReveal()">Sell now</button></div>`).join("<hr style='border-color:#3a2f55'>")
+    +betMsg+`<p class="muted">Tap anywhere to keep it</p>`;
+  $("reveal").classList.add("on");
 }
-function closeReveal(){ document.getElementById("reveal").classList.remove("on"); }
+window.closeReveal=()=>$("reveal").classList.remove("on");
 
-/* ---------- Inventory ---------- */
+/* ================= INVENTORY ================= */
 function renderInv(){
-  const g=document.getElementById("invGrid");
-  if(!S.inv.length){ g.innerHTML=`<p class="muted">Nothing yet. Go open some packs!</p>`; document.getElementById("invWorth").textContent=""; return; }
+  const g=$("invGrid");
+  if(!S.inv.length){g.innerHTML=`<p class="muted">Nothing yet. Go open some packs!</p>`;$("invWorth").textContent="";return;}
   const sorted=[...S.inv].sort((a,b)=>RAR.indexOf(b.rarity)-RAR.indexOf(a.rarity)||b.value-a.value);
-  g.innerHTML = sorted.map(it=>{ const [e,...nm]=it.name.split(" ");
-    return `<div class="item b-${it.rarity}"><div class="e">${e}</div><div class="info"><b>${nm.join(" ")}</b><div class="r-${it.rarity}" style="font-size:13px;font-weight:700">${it.rarity}</div><div class="muted">${it.pack}</div></div>
-    <button class="btn gold" onclick="sellOne(${it.id})">🪙${sellPrice(it).toLocaleString()}</button></div>`;}).join("");
-  document.getElementById("invWorth").textContent = `Total worth: 🪙${S.inv.reduce((a,i)=>a+sellPrice(i),0).toLocaleString()}`;
+  g.innerHTML=sorted.map(it=>`<div class="item" style="--c:${RCOL[it.rarity]}">${itemArt(it,'')}
+    <div class="info"><b>${it.name.replace(/^\S+\s/,m=>/\p{Extended_Pictographic}/u.test(m)?"":m)}</b><div class="r-${it.rarity}" style="font-size:13px;font-weight:800">${it.rarity}</div><div class="muted">${it.pack}</div></div>
+    <button class="btn gold" onclick="sellOne(${it.id})">${C}${sellPrice(it).toLocaleString()}</button></div>`).join("");
+  $("invWorth").innerHTML=`Total worth: ${C}${S.inv.reduce((a,i)=>a+sellPrice(i),0).toLocaleString()}`;
 }
-function sellOne(id){ const i=S.inv.findIndex(x=>x.id===id); if(i<0) return; const it=S.inv.splice(i,1)[0]; setCoins(S.coins+sellPrice(it)); toast(`Sold ${it.name} for 🪙${sellPrice(it).toLocaleString()}`); }
-function sellAll(rar){ const keep=[],sell=[]; S.inv.forEach(i=>(!rar||i.rarity===rar?sell:keep).push(i)); if(!sell.length){toast("Nothing to sell");return;} S.inv=keep; const t=sell.reduce((a,i)=>a+sellPrice(i),0); setCoins(S.coins+t); toast(`Sold ${sell.length} items for 🪙${t.toLocaleString()}`); }
+window.sellOne=id=>{const i=S.inv.findIndex(x=>x.id===id);if(i<0)return;const it=S.inv.splice(i,1)[0],pr=sellPrice(it);setCoins(S.coins+pr);toast(`Sold ${it.name} for ${C}${pr.toLocaleString()}`);};
+window.sellAll=rar=>{const keep=[],sell=[];S.inv.forEach(i=>(!rar||i.rarity===rar?sell:keep).push(i));if(!sell.length){toast("Nothing to sell");return;}S.inv=keep;const t=sell.reduce((a,i)=>a+sellPrice(i),0);setCoins(S.coins+t);toast(`Sold ${sell.length} items for ${C}${t.toLocaleString()}`);};
 
-/* ---------- Upgrades ---------- */
-const upCost = u => Math.round(u.base * Math.pow(1.8, lvl(u.id)));
+/* ================= UPGRADES ================= */
+const upCost=u=>Math.round(u.base*Math.pow(1.8,lvl(u.id)));
 function renderUpg(){
-  document.getElementById("upgGrid").innerHTML = UPGRADES.map(u=>{ const L=lvl(u.id), maxed=L>=u.max;
-    return `<div class="card"><h3 style="margin-top:0">${u.name}</h3><p class="muted">${u.desc}</p>
-    <div>Level <b>${L}</b> / ${u.max}</div>
-    <button class="btn" ${maxed||S.coins<upCost(u)?"disabled":""} onclick="buyUp('${u.id}')">${maxed?"MAXED":"Buy 🪙"+upCost(u).toLocaleString()}</button></div>`;}).join("")
-    + `<div class="card"><h3 style="margin-top:0">🔄 Start Over</h3><p class="muted">Reset to 🪙1,000 and clear everything. Best ever: 🪙${S.best.toLocaleString()}</p><button class="btn red" onclick="resetGame()">Reset</button></div>`;
+  $("upgGrid").innerHTML=UPGRADES.map(u=>{const L=lvl(u.id),maxed=L>=u.max;
+    return `<div class="card"><div class="row">${icon(u.art[0],u.art[1],u.art[2],'width="64" height="64"')}<div><h3 style="margin:0;font-size:24px">${u.name}</h3><div class="muted">Level <b>${L}</b> / ${u.max}</div></div></div>
+    <p class="muted">${u.desc}</p>
+    <button class="btn" ${maxed||S.coins<upCost(u)?"disabled":""} onclick="buyUp('${u.id}')">${maxed?"MAXED":"Buy "+upCost(u).toLocaleString()}</button></div>`;}).join("")
+   +`<div class="card"><div class="row">${icon("tomb","#6a6f7a","#3f6b2a",'width="64" height="64"')}<h3 style="margin:0;font-size:24px">Start Over</h3></div><p class="muted">Reset to 1,000 coins and clear everything. Best ever: ${C}${S.best.toLocaleString()}</p><div id="resetBox"><button class="btn red" onclick="askReset()">Reset</button></div></div>`;
+  layoutMeter();
 }
-function buyUp(id){ const u=UPGRADES.find(x=>x.id===id); const c=upCost(u); if(S.coins<c||lvl(id)>=u.max) return; S.up[id]=lvl(id)+1; setCoins(S.coins-c); toast(`${u.name} is now level ${lvl(id)}!`); renderPacks(); }
-function resetGame(){ if(!confirm("Start over with 1,000 coins?")) return; const best=S.best; S={coins:1000,inv:[],up:{},streak:0,makes:0,nextId:1,best}; setCoins(1000); renderPacks(); }
+window.buyUp=id=>{const u=UPGRADES.find(x=>x.id===id),c=upCost(u);if(S.coins<c||lvl(id)>=u.max)return;S.up[id]=lvl(id)+1;S.coins-=c;toast(`${u.name} is now level ${lvl(id)}!`);renderPacks();};
+window.askReset=()=>{$("resetBox").innerHTML=`<p style="margin:6px 0">Are you sure?</p><div class="row"><button class="btn red" style="width:auto" onclick="doReset()">Yes, reset</button><button class="btn" style="width:auto" onclick="renderUpgW()">No</button></div>`;};
+window.renderUpgW=()=>renderUpg();
+window.doReset=()=>{const best=S.best;S={coins:1000,inv:[],up:{},streak:0,makes:0,nextId:1,best};setCoins(1000);renderPacks();$("streak").textContent=0;$("makes").textContent=0;};
 
-/* ---------- Odds ---------- */
+/* ================= ODDS ================= */
 function renderOdds(){
   const o=odds();
-  document.getElementById("oddsBox").innerHTML = `<h2 style="margin-top:0">📊 Your Odds (Luck level ${lvl("luck")})</h2>
-  <table><tr><th>Rarity</th><th>Chance</th><th>Worth (x pack price)</th></tr>
-  ${RAR.map((r,i)=>`<tr><td class="r-${r}"><b>${r}</b></td><td>${o[i].toFixed(i>=4?2:1)}%</td><td>about x${VALUE_MULT[i]}</td></tr>`).join("")}</table>
-  <p class="muted">Most packs give back a little less than they cost, so rares are what push your money forward. Luck upgrades and Sell Bonus help a lot!</p>`;
+  $("oddsBox").innerHTML=`<h2 style="margin-top:0;font-size:32px">Your Odds <span class="muted" style="font:600 16px Inter">Lucky Charm level ${lvl("luck")}</span></h2>
+  <table><tr><th>Rarity</th><th>Chance</th><th>Worth</th></tr>
+  ${RAR.map((r,i)=>`<tr><td class="r-${r}"><b>${r}</b></td><td>${o[i].toFixed(i>=4?2:1)}%</td><td>about ${VALUE_MULT[i]}x the pack price</td></tr>`).join("")}</table>
+  <p class="muted">Most pulls are worth less than the pack, so the rare ones are what push your money forward. Lucky Charm and Grave Robber help a lot.</p>`;
 }
 
 function refresh(){
-  document.getElementById("coins").textContent = S.coins.toLocaleString();
-  document.querySelectorAll("[data-open]").forEach(b=>{ const p=PACKS.find(x=>x.id===b.dataset.open); b.disabled = S.coins < p.cost*(+b.dataset.n); });
+  $("coins").textContent=S.coins.toLocaleString();
+  document.querySelectorAll("[data-open]").forEach(b=>{const p=PACKS.find(x=>x.id===b.dataset.open);b.disabled=S.coins<p.cost*(+b.dataset.n);});
   const on=document.querySelector(".tab.on").id;
-  if(on==="inv") renderInv(); if(on==="upg") renderUpg(); if(on==="odds") renderOdds();
-  document.getElementById("shootBtn").disabled = S.coins<10 || shotActive;
+  if(on==="inv")renderInv();if(on==="upg")renderUpg();if(on==="odds")renderOdds();
+  $("shootBtn").disabled=S.coins<10||shotActive;
 }
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
-  document.querySelectorAll("nav button").forEach(x=>x.classList.remove("on")); b.classList.add("on");
-  document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("on", t.id===b.dataset.t)); refresh();
-});
+  document.querySelectorAll("nav button").forEach(x=>x.classList.remove("on"));b.classList.add("on");
+  document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("on",t.id===b.dataset.t));refresh();});
 
-/* ---------- Basketball ---------- */
-const cv=document.getElementById("court"), cx=cv.getContext("2d");
-const G=900, BR=13, START={x:90,y:300};
-const RIM_Y=150, RIM_F=546, RIM_B=612, BOARD_X=618, BOARD_TOP=60, BOARD_BOT=175;
-const ANG=60*Math.PI/180;
-const TARGET={x:579, y:RIM_Y};
-const VPERF=(()=>{const dx=TARGET.x-START.x, dy=START.y-TARGET.y; return Math.sqrt(G*dx*dx/(2*Math.cos(ANG)**2*(dx*Math.tan(ANG)-dy)));})();
-let needle=0, dir=1, shotActive=false, ball={...START,vx:0,vy:0}, scored=false, trail=[], netWiggle=0, lastT=performance.now();
+/* ================= BASKETBALL ================= */
+const cv=$("court"),cx=cv.getContext("2d"),W=cv.width,H=cv.height,FLOOR=H-46;
+const G=900,BR=14,START={x:150,y:FLOOR-118};
+const RIM_Y=170,RIM_F=636,RIM_B=702,BOARD_X=708,BOARD_TOP=78,BOARD_BOT=196;
+const ANG=60*Math.PI/180,TARGET={x:669,y:RIM_Y};
+const VPERF=(()=>{const dx=TARGET.x-START.x,dy=START.y-TARGET.y;return Math.sqrt(G*dx*dx/(2*Math.cos(ANG)**2*(dx*Math.tan(ANG)-dy)));})();
+let needle=0,dir=1,shotActive=false,ball={...START,vx:0,vy:0},scored=false,trail=[],netWiggle=0,lastT=performance.now(),shotTime=0,spin=0;
 
-function greenWidth(){ return 0.08 + lvl("hoop")*0.025; }   // fraction of meter
-function meterSpeed(){ return 1.35 - lvl("slow")*0.17; }    // sweeps per second
-function layoutMeter(){ const w=greenWidth(); const gEl=document.getElementById("green"); gEl.style.left=((0.5-w/2)*100)+"%"; gEl.style.width=(w*100)+"%"; }
-
-function shoot(){
-  if(shotActive || S.coins<10) return;
-  setCoins(S.coins-10);
-  const w=greenWidth(), off=needle-0.5;     // -0.5..0.5
-  let f;
-  if(Math.abs(off)<=w/2) f = 1 + (off/(w/2))*0.015;          // in the green: near perfect
-  else if(off<0) f = 1 - 0.03 - (Math.abs(off)-w/2)*0.30;   // short
-  else f = 1.095 + (off-w/2)*0.30;                          // long: barely long can bank in
-  const v=VPERF*f;
-  ball={x:START.x,y:START.y,vx:v*Math.cos(ANG),vy:-v*Math.sin(ANG)}; trail=[];
-  shotActive=true; scored=false; shotTime=0;
-  document.getElementById("bbMsg").textContent="";
-  refresh();
+// pre-render the background once
+const bg=document.createElement("canvas");bg.width=W;bg.height=H;
+const pumpkinImg=new Image();pumpkinImg.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(icon("pumpkin","#ff8a1e","#fff59a",'xmlns="http://www.w3.org/2000/svg" width="200" height="200"'));
+const tombImg=new Image();tombImg.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(icon("tomb","#6a6f7a","#2f5a22",'xmlns="http://www.w3.org/2000/svg" width="200" height="200"'));
+function drawBG(){
+  const b=bg.getContext("2d");
+  let g=b.createLinearGradient(0,0,0,FLOOR);g.addColorStop(0,"#0a0818");g.addColorStop(.6,"#2a1c48");g.addColorStop(1,"#4a2f5e");
+  b.fillStyle=g;b.fillRect(0,0,W,H);
+  for(let i=0;i<90;i++){b.fillStyle=`rgba(255,255,240,${(i*37%10)/14})`;b.fillRect((i*173)%W,(i*91)%(FLOOR-150),1.5,1.5);}
+  g=b.createRadialGradient(130,80,10,130,80,140);g.addColorStop(0,"#fff8dccc");g.addColorStop(.25,"#e9e2c655");g.addColorStop(1,"transparent");b.fillStyle=g;b.fillRect(0,0,320,260);
+  g=b.createRadialGradient(118,70,4,130,80,42);g.addColorStop(0,"#fffdf2");g.addColorStop(1,"#bdb290");b.fillStyle=g;b.beginPath();b.arc(130,80,40,0,7);b.fill();
+  b.fillStyle="#a89e7d88";[[118,72,8],[146,96,6],[140,64,4]].forEach(([x,y,r])=>{b.beginPath();b.arc(x,y,r,0,7);b.fill();});
+  // dead trees + fence silhouettes
+  b.fillStyle="#07050d";b.strokeStyle="#07050d";b.lineCap="round";
+  const tree=(x,h,s)=>{b.lineWidth=10*s;b.beginPath();b.moveTo(x,FLOOR);b.lineTo(x+4*s,FLOOR-h);b.stroke();
+    b.lineWidth=4*s;[[.6,-40,-30],[.7,36,-26],[.85,-26,-30],[.9,22,-20],[.5,44,-12]].forEach(([f,dx,dy])=>{const y=FLOOR-h*f;b.beginPath();b.moveTo(x+3*s,y);b.quadraticCurveTo(x+dx*s*.5,y+dy*s*.3,x+dx*s,y+dy*s);b.stroke();});};
+  tree(40,230,1.1);tree(300,170,.8);tree(460,210,.95);tree(790,250,1.2);
+  b.fillRect(0,FLOOR-34,W,6);for(let x=6;x<W;x+=22){b.beginPath();b.moveTo(x,FLOOR);b.lineTo(x,FLOOR-44);b.lineTo(x+4,FLOOR-52);b.lineTo(x+8,FLOOR-44);b.lineTo(x+8,FLOOR);b.fill();}
+  // fog band
+  g=b.createLinearGradient(0,FLOOR-80,0,FLOOR);g.addColorStop(0,"transparent");g.addColorStop(1,"#a99bc855");b.fillStyle=g;b.fillRect(0,FLOOR-80,W,80);
+  // court floor (old wooden boards lit by the moon)
+  g=b.createLinearGradient(0,FLOOR,0,H);g.addColorStop(0,"#6a4a3a");g.addColorStop(1,"#2a1a14");b.fillStyle=g;b.fillRect(0,FLOOR,W,H-FLOOR);
+  b.strokeStyle="#00000055";b.lineWidth=1;for(let y=FLOOR+8;y<H;y+=8){b.beginPath();b.moveTo(0,y);b.lineTo(W,y);b.stroke();}
+  for(let i=0;i<40;i++){const y=FLOOR+8*(i%5),x=(i*97)%W;b.beginPath();b.moveTo(x,y);b.lineTo(x,y+8);b.stroke();}
+  b.strokeStyle="#e9e2c655";b.lineWidth=3;b.beginPath();b.ellipse(BOARD_X,FLOOR+20,250,26,0,Math.PI*.5,Math.PI*1.5);b.stroke();
+  // pole and spooky lamp glow
+  g=b.createLinearGradient(BOARD_X+18,0,BOARD_X+34,0);g.addColorStop(0,"#2a2a32");g.addColorStop(.5,"#6a6a78");g.addColorStop(1,"#1a1a22");
+  b.fillStyle=g;b.fillRect(BOARD_X+18,BOARD_TOP+50,14,FLOOR-BOARD_TOP-50);b.fillRect(BOARD_X+8,BOARD_TOP+56,24,8);
+  b.fillStyle="#1a1a22";b.fillRect(BOARD_X+4,FLOOR-10,42,10);
 }
-let shotTime=0;
-function hitPoint(px,py){
-  const dx=ball.x-px, dy=ball.y-py, d=Math.hypot(dx,dy), min=BR+4;
-  if(d<min && d>0){ const nx=dx/d, ny=dy/d; const dot=ball.vx*nx+ball.vy*ny;
-    if(dot<0){ ball.vx-=1.6*dot*nx; ball.vy-=1.6*dot*ny; ball.vx*=0.85; ball.vy*=0.85; }
-    ball.x=px+nx*min; ball.y=py+ny*min; }
-}
-function stepBall(dt){
-  const prevY=ball.y;
-  ball.vy+=G*dt; ball.x+=ball.vx*dt; ball.y+=ball.vy*dt;
-  // backboard
-  if(ball.x+BR>BOARD_X && ball.x<BOARD_X+10 && ball.y>BOARD_TOP && ball.y<BOARD_BOT && ball.vx>0){ ball.x=BOARD_X-BR; ball.vx*=-0.6; }
-  hitPoint(RIM_F,RIM_Y); hitPoint(RIM_B,RIM_Y);
-  // floor
-  if(ball.y+BR>cv.height-20){ ball.y=cv.height-20-BR; ball.vy*=-0.55; ball.vx*=0.8; }
-  // score check: passes down through the hoop
-  if(!scored && prevY<RIM_Y && ball.y>=RIM_Y && ball.vy>0 && ball.x>RIM_F+4 && ball.x<RIM_B-4){
-    scored=true; netWiggle=1;
-    S.makes++; S.streak++; let win=25, msg="BUCKET! +🪙25";
-    if(S.streak%3===0){ win+=50; msg=`🔥 ${S.streak} IN A ROW! +🪙75`; }
-    setCoins(S.coins+win); show(msg,"var(--green)");
-  }
-}
-function show(t,c){ const m=document.getElementById("bbMsg"); m.textContent=t; m.style.color=c; }
-function endShot(){
-  shotActive=false;
-  if(!scored){ S.streak=0; show("Miss! Try again","var(--red)"); save(); }
-  document.getElementById("streak").textContent=S.streak; document.getElementById("makes").textContent=S.makes;
-  ball={...START,vx:0,vy:0}; refresh();
-}
-function drawCourt(){
-  cx.clearRect(0,0,cv.width,cv.height);
-  // crowd dots
-  cx.fillStyle="#ffffff10"; for(let i=0;i<60;i++){ cx.beginPath(); cx.arc((i*97)%700,(i*53)%120+10,6,0,7); cx.fill(); }
-  // floor
-  const fl=cx.createLinearGradient(0,cv.height-60,0,cv.height); fl.addColorStop(0,"#c98a4b"); fl.addColorStop(1,"#a66b33");
-  cx.fillStyle=fl; cx.fillRect(0,cv.height-20,cv.width,20);
-  // pole
-  cx.fillStyle="#666"; cx.fillRect(BOARD_X+10,BOARD_TOP+40,10,cv.height-20-BOARD_TOP-40);
-  // backboard
-  cx.fillStyle="#ffffffdd"; cx.fillRect(BOARD_X,BOARD_TOP,10,BOARD_BOT-BOARD_TOP);
-  cx.strokeStyle="#e33"; cx.lineWidth=2; cx.strokeRect(BOARD_X+1,RIM_Y-40,8,38);
+function drawScene(){
+  cx.drawImage(bg,0,0);
+  if(tombImg.complete){cx.drawImage(tombImg,30,FLOOR-74,80,80);cx.drawImage(tombImg,250,FLOOR-56,60,60);}
+  if(pumpkinImg.complete){
+    const fl=.85+Math.sin(performance.now()/90)*.08+Math.sin(performance.now()/37)*.05;
+    const g=cx.createRadialGradient(BOARD_X+70,FLOOR-30,4,BOARD_X+70,FLOOR-30,90*fl);g.addColorStop(0,"#ff9a2e66");g.addColorStop(1,"transparent");
+    cx.fillStyle=g;cx.fillRect(BOARD_X-40,FLOOR-140,220,160);cx.drawImage(pumpkinImg,BOARD_X+40,FLOOR-64,66,66);}
+  // ball shadow
+  const hgt=Math.max(0,FLOOR-ball.y);cx.fillStyle=`rgba(0,0,0,${.45-Math.min(hgt/600,.35)})`;
+  cx.beginPath();cx.ellipse(ball.x,FLOOR+6,BR*(1+hgt/300),4,0,0,7);cx.fill();
+  // backboard (glass)
+  cx.fillStyle="rgba(190,220,255,.18)";cx.fillRect(BOARD_X,BOARD_TOP,10,BOARD_BOT-BOARD_TOP);
+  cx.strokeStyle="#e8eef8";cx.lineWidth=2.5;cx.strokeRect(BOARD_X,BOARD_TOP,10,BOARD_BOT-BOARD_TOP);
+  cx.strokeStyle="#ff6a1a";cx.lineWidth=2;cx.strokeRect(BOARD_X+2,RIM_Y-44,6,40);
+  cx.fillStyle="rgba(255,255,255,.35)";cx.fillRect(BOARD_X+1,BOARD_TOP+4,2,BOARD_BOT-BOARD_TOP-8);
   // net
   const wig=Math.sin(performance.now()/40)*6*netWiggle;
-  cx.strokeStyle="#fff"; cx.lineWidth=1.5;
-  for(let i=0;i<=5;i++){ const x=RIM_F+(RIM_B-RIM_F)*i/5; cx.beginPath(); cx.moveTo(x,RIM_Y); cx.lineTo(RIM_F+12+(RIM_B-RIM_F-24)*i/5+wig,RIM_Y+45); cx.stroke(); }
-  for(let j=1;j<=3;j++){ const y=RIM_Y+j*14, s=j*4; cx.beginPath(); cx.moveTo(RIM_F+s+wig*j/3,y); cx.lineTo(RIM_B-s+wig*j/3,y); cx.stroke(); }
-  // rim
-  cx.strokeStyle="#ff6a00"; cx.lineWidth=5; cx.beginPath(); cx.moveTo(RIM_F,RIM_Y); cx.lineTo(BOARD_X,RIM_Y); cx.stroke();
-  // player marker
-  cx.font="44px serif"; cx.fillText("🧍",START.x-38,cv.height-24);
+  cx.strokeStyle="rgba(235,235,245,.85)";cx.lineWidth=1.4;
+  for(let i=0;i<=6;i++){const x=RIM_F+(RIM_B-RIM_F)*i/6;cx.beginPath();cx.moveTo(x,RIM_Y);cx.quadraticCurveTo(x+(i<3?4:-4)+wig*.5,RIM_Y+25,RIM_F+14+(RIM_B-RIM_F-28)*i/6+wig,RIM_Y+52);cx.stroke();}
+  for(let j=1;j<=3;j++){const y=RIM_Y+j*15,s=j*4.5;cx.beginPath();cx.moveTo(RIM_F+s+wig*j/3,y);cx.lineTo(RIM_B-s+wig*j/3,y);cx.stroke();}
+  // rim (metal)
+  const rg=cx.createLinearGradient(0,RIM_Y-4,0,RIM_Y+4);rg.addColorStop(0,"#ffb070");rg.addColorStop(.5,"#e2560f");rg.addColorStop(1,"#7a2a00");
+  cx.strokeStyle=rg;cx.lineWidth=6;cx.beginPath();cx.moveTo(RIM_F,RIM_Y);cx.lineTo(BOARD_X,RIM_Y);cx.stroke();
+  // shooter: hooded skeleton
+  drawShooter();
   // trail
-  trail.forEach((p,i)=>{ cx.fillStyle=`rgba(255,140,0,${i/trail.length*0.4})`; cx.beginPath(); cx.arc(p.x,p.y,BR*0.6,0,7); cx.fill(); });
-  // ball
-  cx.save(); cx.translate(ball.x,ball.y); cx.rotate(ball.x/20);
-  cx.fillStyle="#f07a1a"; cx.beginPath(); cx.arc(0,0,BR,0,7); cx.fill();
-  cx.strokeStyle="#5a2a00"; cx.lineWidth=1.5; cx.beginPath(); cx.arc(0,0,BR,0,7); cx.moveTo(-BR,0); cx.lineTo(BR,0); cx.moveTo(0,-BR); cx.lineTo(0,BR); cx.stroke();
+  trail.forEach((p,i)=>{cx.fillStyle=`rgba(125,255,106,${i/trail.length*.25})`;cx.beginPath();cx.arc(p.x,p.y,BR*.7,0,7);cx.fill();});
+  drawBall();
+}
+function drawShooter(){
+  const x=START.x-34,y=FLOOR,up=shotActive&&shotTime<.25;
+  cx.save();
+  // robe
+  let g=cx.createLinearGradient(x-30,0,x+30,0);g.addColorStop(0,"#0d0a14");g.addColorStop(.5,"#2a2236");g.addColorStop(1,"#0d0a14");
+  cx.fillStyle=g;cx.beginPath();cx.moveTo(x-30,y);cx.quadraticCurveTo(x-24,y-70,x-16,y-112);cx.lineTo(x+16,y-112);cx.quadraticCurveTo(x+26,y-70,x+32,y);
+  for(let i=0;i<6;i++)cx.lineTo(x+32-i*12.4,y-(i%2?8:0));cx.closePath();cx.fill();
+  // hood
+  cx.fillStyle="#1d1728";cx.beginPath();cx.ellipse(x,y-128,20,26,0,0,7);cx.fill();
+  cx.fillStyle="#05040a";cx.beginPath();cx.ellipse(x+4,y-124,12,16,0,0,7);cx.fill();
+  // skull face + glowing eyes
+  cx.fillStyle="#d8cfb6";cx.beginPath();cx.ellipse(x+5,y-124,8,10,0,0,7);cx.fill();
+  cx.shadowColor="#7dff6a";cx.shadowBlur=10;cx.fillStyle="#7dff6a";
+  cx.beginPath();cx.arc(x+2,y-126,2.2,0,7);cx.arc(x+9,y-126,2.2,0,7);cx.fill();cx.shadowBlur=0;
+  // bony arms
+  cx.strokeStyle="#d8cfb6";cx.lineWidth=4;cx.lineCap="round";
+  cx.beginPath();cx.moveTo(x+12,y-100);
+  if(up||!shotActive){cx.lineTo(x+28,y-112);cx.lineTo(START.x-6,START.y+8);}else{cx.lineTo(x+30,y-130);cx.lineTo(x+40,y-160);}
+  cx.stroke();
   cx.restore();
 }
-function loop(t){
-  const dt=Math.min((t-lastT)/1000,0.05); lastT=t;
-  if(!shotActive){ needle+=dir*meterSpeed()*dt; if(needle>1){needle=1;dir=-1;} if(needle<0){needle=0;dir=1;} }
-  document.getElementById("needle").style.left=`calc(${needle*100}% - 3px)`;
-  if(shotActive){
-    for(let i=0;i<4;i++) stepBall(dt/4);
-    shotTime+=dt; trail.push({x:ball.x,y:ball.y}); if(trail.length>18) trail.shift();
-    if(shotTime>3.2 || ball.x<-40 || ball.x>cv.width+40) endShot();
-  }
-  netWiggle*=0.96;
-  drawCourt(); requestAnimationFrame(loop);
+function drawBall(){
+  cx.save();cx.translate(ball.x,ball.y);
+  const g=cx.createRadialGradient(-5,-6,2,0,0,BR);g.addColorStop(0,"#ffc48a");g.addColorStop(.55,"#d9631a");g.addColorStop(1,"#5a2205");
+  cx.fillStyle=g;cx.beginPath();cx.arc(0,0,BR,0,7);cx.fill();
+  cx.rotate(spin);cx.strokeStyle="#2a1003";cx.lineWidth=1.4;
+  cx.beginPath();cx.moveTo(-BR,0);cx.lineTo(BR,0);cx.moveTo(0,-BR);cx.lineTo(0,BR);cx.stroke();
+  cx.beginPath();cx.arc(-BR*1.1,0,BR*.8,-1,1);cx.stroke();cx.beginPath();cx.arc(BR*1.1,0,BR*.8,Math.PI-1,Math.PI+1);cx.stroke();
+  cx.restore();
 }
-document.addEventListener("keydown",e=>{ if(e.code==="Space" && document.getElementById("sports").classList.contains("on")){ e.preventDefault(); shoot(); }});
+const greenWidth=()=>0.08+lvl("hoop")*0.025;
+const meterSpeed=()=>1.35-lvl("slow")*0.17;
+function layoutMeter(){const w=greenWidth(),g=$("green");g.style.left=((0.5-w/2)*100)+"%";g.style.width=(w*100)+"%";}
+window.shoot=()=>{
+  if(shotActive||S.coins<10)return;
+  S.coins-=10;
+  const w=greenWidth(),off=needle-0.5;let f;
+  if(Math.abs(off)<=w/2)f=1+(off/(w/2))*0.015;
+  else if(off<0)f=1-0.03-(Math.abs(off)-w/2)*0.30;
+  else f=1.095+(off-w/2)*0.30;
+  const v=VPERF*f;
+  ball={x:START.x,y:START.y,vx:v*Math.cos(ANG),vy:-v*Math.sin(ANG)};trail=[];
+  shotActive=true;scored=false;shotTime=0;$("bbMsg").textContent="";setCoins(S.coins);
+};
+function hitPoint(px,py){const dx=ball.x-px,dy=ball.y-py,d=Math.hypot(dx,dy),m=BR+4;
+  if(d<m&&d>0){const nx=dx/d,ny=dy/d,dot=ball.vx*nx+ball.vy*ny;if(dot<0){ball.vx-=1.6*dot*nx;ball.vy-=1.6*dot*ny;ball.vx*=.85;ball.vy*=.85;}ball.x=px+nx*m;ball.y=py+ny*m;}}
+function stepBall(dt){
+  const prevY=ball.y;ball.vy+=G*dt;ball.x+=ball.vx*dt;ball.y+=ball.vy*dt;spin+=ball.vx*dt/BR;
+  if(ball.x+BR>BOARD_X&&ball.x<BOARD_X+10&&ball.y>BOARD_TOP&&ball.y<BOARD_BOT&&ball.vx>0){ball.x=BOARD_X-BR;ball.vx*=-0.6;}
+  hitPoint(RIM_F,RIM_Y);hitPoint(RIM_B,RIM_Y);
+  if(ball.y+BR>FLOOR){ball.y=FLOOR-BR;ball.vy*=-0.55;ball.vx*=0.8;}
+  if(!scored&&prevY<RIM_Y&&ball.y>=RIM_Y&&ball.vy>0&&ball.x>RIM_F+4&&ball.x<RIM_B-4){
+    scored=true;netWiggle=1;S.makes++;S.streak++;let win=25,msg="BUCKET! +25";
+    if(S.streak%3===0){win+=50;msg=`${S.streak} IN A ROW! +75`;}
+    setCoins(S.coins+win);show(msg,"var(--slime)");}
+}
+function show(t,c){const m=$("bbMsg");m.textContent=t;m.style.color=c;}
+function endShot(){shotActive=false;if(!scored){S.streak=0;show("Miss! Try again","#ff5a6e");save();}
+  $("streak").textContent=S.streak;$("makes").textContent=S.makes;ball={...START,vx:0,vy:0};refresh();}
+function loop(t){
+  const dt=Math.min((t-lastT)/1000,0.05);lastT=t;
+  if(!shotActive){needle+=dir*meterSpeed()*dt;if(needle>1){needle=1;dir=-1;}if(needle<0){needle=0;dir=1;}}
+  $("needle").style.left=`calc(${needle*100}% - 3px)`;
+  if(shotActive){for(let i=0;i<4;i++)stepBall(dt/4);shotTime+=dt;trail.push({x:ball.x,y:ball.y});if(trail.length>16)trail.shift();
+    if(shotTime>3.2||ball.x<-40||ball.x>W+40)endShot();}
+  netWiggle*=0.96;
+  if($("sports").classList.contains("on"))drawScene();
+  requestAnimationFrame(loop);
+}
+document.addEventListener("keydown",e=>{if(e.code==="Space"&&$("sports").classList.contains("on")){e.preventDefault();shoot();}});
 
-/* ---------- start ---------- */
-const _renderUpg = renderUpg; renderUpg = function(){ _renderUpg(); layoutMeter(); };
-layoutMeter(); renderPacks(); setCoins(S.coins);
-document.getElementById("streak").textContent=S.streak; document.getElementById("makes").textContent=S.makes;
+/* ================= START ================= */
+document.querySelectorAll(".bat").forEach(el=>el.innerHTML=icon("bat","#3a2f4a","#ff2a2a",'width="100%"'));
+drawBG();layoutMeter();renderPacks();
+$("streak").textContent=S.streak;$("makes").textContent=S.makes;
 requestAnimationFrame(loop);
+}
 </script>
 </body>
 </html>
