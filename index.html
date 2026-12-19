@@ -66,49 +66,6 @@ main{max-width:1240px;margin:0 auto;padding:0 20px 60px}
 </style>
 <main>
 <section id="lobby">
-  <div id="hero">
-    <svg viewBox="0 0 1200 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <defs>
-        <linearGradient id="cur" x1="0" x2="1"><stop offset="0" stop-color="#3a0610"/><stop offset=".5" stop-color="#8a1020"/><stop offset="1" stop-color="#3a0610"/></linearGradient>
-        <pattern id="fold" width="60" height="300" patternUnits="userSpaceOnUse"><rect width="60" height="300" fill="url(#cur)"/></pattern>
-        <radialGradient id="spot" cx="50%" cy="0%" r="90%"><stop offset="0" stop-color="#fff3c0" stop-opacity=".5"/><stop offset="1" stop-color="#fff3c0" stop-opacity="0"/></radialGradient>
-        <radialGradient id="fur" cx="40%" cy="30%" r="80%"><stop offset="0" stop-color="#9a8e86"/><stop offset=".6" stop-color="#5a504a"/><stop offset="1" stop-color="#2a2420"/></radialGradient>
-        <radialGradient id="eye" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="#ff2a3a"/><stop offset="1" stop-color="#ff2a3a" stop-opacity="0"/></radialGradient>
-        <pattern id="check" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="#e8e0d0"/><rect width="20" height="20" fill="#111"/><rect x="20" y="20" width="20" height="20" fill="#111"/></pattern>
-      </defs>
-      <rect width="1200" height="300" fill="#0c0810"/>
-      <rect y="0" width="1200" height="300" fill="url(#fold)"/>
-      <rect y="0" width="1200" height="300" fill="#000" opacity=".45"/>
-      <path d="M0 0h1200v40q-150 30-300 0t-300 0-300 0-300 0z" fill="#5a0812"/>
-      <path d="M0 40q150 30 300 0t300 0 300 0 300 0" stroke="#f0c24b" stroke-width="3" fill="none"/>
-      <g class="lamp"><path d="M440 0L330 300h540L760 0z" fill="url(#spot)"/></g>
-      <!-- stage floor -->
-      <path d="M0 250h1200v50H0z" fill="url(#check)" opacity=".75"/>
-      <path d="M0 246h1200v8H0z" fill="#3a1a0a"/>
-      <!-- party banner -->
-      <path d="M60 70q260 50 520 0" stroke="#999" fill="none"/>
-      <g fill="#c0141e"><path d="M90 76l14 28 14-26z"/><path d="M190 90l14 28 14-26z" fill="#f0c24b"/><path d="M290 96l14 28 14-26z" fill="#2a6ad0"/><path d="M390 92l14 28 14-26z"/><path d="M490 80l14 28 14-26z" fill="#f0c24b"/></g>
-      <!-- haunted card table with ghostly dealer hands and a neon sign -->
-      <g>
-        <text x="600" y="120" text-anchor="middle" font-family="Creepster,cursive" font-size="64" fill="none" stroke="#ff2a5a" stroke-width="2.5" class="eyes" style="filter:drop-shadow(0 0 10px #ff2a5a)">OPEN ALL NIGHT</text>
-        <ellipse cx="600" cy="236" rx="190" ry="34" fill="#3a1a0a"/>
-        <ellipse cx="600" cy="230" rx="180" ry="30" fill="#0f5a3a"/>
-        <ellipse cx="600" cy="230" rx="180" ry="30" fill="none" stroke="#f0c24b" stroke-width="2" opacity=".6"/>
-        <ellipse cx="530" cy="228" rx="34" ry="10" fill="#5a3010"/><ellipse cx="530" cy="226" rx="26" ry="7" fill="#c0141e"/><ellipse cx="530" cy="226" rx="8" ry="2.5" fill="#f0c24b"/>
-        <rect x="604" y="214" width="22" height="30" rx="3" fill="#fff" transform="rotate(10 615 229)"/>
-        <rect x="630" y="214" width="22" height="30" rx="3" fill="#fff" transform="rotate(-6 641 229)"/>
-        <g><ellipse cx="690" cy="236" rx="12" ry="4" fill="#c0141e"/><ellipse cx="690" cy="232" rx="12" ry="4" fill="#f0c24b"/><ellipse cx="690" cy="228" rx="12" ry="4" fill="#2a6ad0"/></g>
-        <g opacity=".55" class="lamp"><path d="M600 200q-30-40-20-70 10-20 20-20t20 20q10 30-20 70z" fill="#dfe8ff"/><circle cx="592" cy="136" r="3" fill="#000"/><circle cx="608" cy="136" r="3" fill="#000"/></g>
-        <path d="M430 250v40M770 250v40" stroke="#2a1408" stroke-width="10"/>
-      </g>
-      <!-- broken arcade cabinet + old slot machine silhouettes -->
-      <g opacity=".85"><path d="M880 250V140l30-20h70v130z" fill="#1a1020"/><rect x="900" y="150" width="60" height="44" fill="#0a2a1a"/><rect x="900" y="150" width="60" height="44" fill="#3fff8a" opacity=".15" class="lamp"/>
-      <path d="M1020 250V120q0-20 20-20h60q20 0 20 20v130z" fill="#2a0a14"/><rect x="1036" y="140" width="68" height="34" rx="4" fill="#0a0608"/><text x="1070" y="164" text-anchor="middle" font-family="Impact" font-size="20" fill="#f0c24b">777</text><path d="M1120 140h10v40h-6" stroke="#888" stroke-width="4" fill="none"/><circle cx="1128" cy="136" r="7" fill="#c0141e"/></g>
-      <g opacity=".85"><path d="M80 250V160h90v90z" fill="#1a1020"/><circle cx="125" cy="200" r="26" fill="#3a0a10"/><circle cx="125" cy="200" r="16" fill="#0a0608"/><text x="125" y="176" text-anchor="middle" font-family="Creepster" font-size="14" fill="#ff2a5a">PRIZES</text></g>
-      <text x="1150" y="30" font-family="Inter" font-size="14" fill="#ff2a5a" text-anchor="end" class="eyes">● REC  CAM 04</text>
-    </svg>
-    <div id="heroTxt"><h2>Welcome back...</h2><p style="margin:4px 0 0">The tables never close. Something is still dealing cards in here...</p></div>
-  </div>
 
 <style>
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(250px,100%),1fr));gap:16px}
@@ -123,9 +80,16 @@ main{max-width:1240px;margin:0 auto;padding:0 20px 60px}
 .sec{margin:28px 0 12px;font:400 34px Creepster,cursive;letter-spacing:2px;color:var(--gold);text-shadow:0 0 12px #f0c24b55}
 .muted{color:var(--muted);font-size:14px}
 </style>
-  <h2 class="sec">Slot machines</h2><div class="grid" id="slotGrid"></div>
-  <h2 class="sec">Table games</h2><div class="grid" id="tableGrid"></div>
-  <p class="muted" style="margin-top:24px">All money is pretend. In solo mode your money saves on this device.</p>
+<style>
+#worldWrap{position:relative;margin:12px -20px 0;border-top:2px solid #000;border-bottom:2px solid #000;background:#000}
+#world{display:block;width:100%;height:min(78vh,760px);touch-action:none;cursor:pointer}
+#prompt{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:none;background:#0a0610ee;border:2px solid var(--gold);border-radius:14px;padding:10px 16px;font-weight:800;box-shadow:0 0 20px #f0c24b55;align-items:center;gap:12px;white-space:nowrap}
+#prompt.on{display:flex}
+#help{position:absolute;left:12px;top:10px;font-size:13px;color:#cfc4d8;background:#0008;padding:4px 10px;border-radius:8px;pointer-events:none}
+</style>
+<div id="worldWrap"><canvas id="world" aria-label="Walk around the casino. Use WASD or arrow keys, or tap where you want to go."></canvas>
+  <div id="help">Walk: WASD / arrow keys, or tap the floor · Play: E or tap a game</div>
+  <div id="prompt"><span id="promptTxt"></span><button class="btn red" id="promptBtn">Play</button></div></div>
 </section>
 
 <style>
@@ -761,9 +725,201 @@ setInterval(()=>{if(!team||team.over)return;const now=Date.now(),left=Math.max(0
   if(!busy&&team.players.every(p=>p.money<100))endTeam(false);
 },250);
 
+
+/* ================= WALKABLE CASINO ================= */
+const WW=1800,WH=1250;
+const wcv=$("world"),wx=wcv.getContext("2d");
+let VW=800,VH=600,dpr=1;
+function sizeWorld(){dpr=Math.min(2,window.devicePixelRatio||1);VW=wcv.clientWidth;VH=wcv.clientHeight;wcv.width=VW*dpr;wcv.height=VH*dpr;}
+const pl={x:900,y:1160,face:1,step:0,moving:false};
+let keys={},target=null,near=null,cam={x:0,y:0},tNow=0;
+const T=id=>TABLES.find(t=>t.id===id);
+const ST=[];
+MACHINES.forEach((m,i)=>ST.push({kind:"slot",m,name:m.name,x:520+i*190,y:190,w:96,h:110,col:m.m1,open:()=>openGame(m.name,`${fmt(m.cost)} per spin`,el=>renderSlot(m,el))}));
+[["roulette",420,500,230,130],["blackjack",900,500,230,120],["baccarat",1380,500,230,120],
+ ["craps",420,830,260,120],["double",900,830,110,110],["candles",1380,830,220,90],
+ ["poker",120,470,90,110],["plinko",120,820,100,150],["wheel",1680,470,150,170],["crash",1680,830,140,120]]
+ .forEach(([id,x,y,w,h])=>{const t=T(id);ST.push({kind:id,name:t.name,x,y,w,h,col:t.c[0],open:()=>openGame(t.name,`Minimum bet ${fmt(t.min)}`,t.r)});});
+const ghosts=Array.from({length:4},(_,i)=>({x:300+i*400,y:650+(i%2)*120,a:i*1.7,s:.4+i*.1}));
+
+// carpet tile
+const carpet=document.createElement("canvas");carpet.width=carpet.height=80;
+{const c=carpet.getContext("2d");c.fillStyle="#3a0a16";c.fillRect(0,0,80,80);
+ c.strokeStyle="#5a1424";c.lineWidth=6;c.beginPath();c.moveTo(40,0);c.lineTo(80,40);c.lineTo(40,80);c.lineTo(0,40);c.closePath();c.stroke();
+ c.fillStyle="#a8761c";c.beginPath();c.arc(40,40,5,0,7);c.fill();c.fillStyle="#2a0610";[[0,0],[80,0],[0,80],[80,80]].forEach(([x,y])=>{c.beginPath();c.arc(x,y,9,0,7);c.fill();});
+ c.strokeStyle="#7a5a1a";c.lineWidth=1;c.beginPath();c.arc(40,40,14,0,7);c.stroke();}
+let carpetPat=null;
+const light=document.createElement("canvas"),lx=light.getContext("2d");
+
+function rr(c,x,y,w,h,r){c.beginPath();c.roundRect(x,y,w,h,r);}
+function shadow(x,y,w,h){wx.fillStyle="#0008";wx.beginPath();wx.ellipse(x,y,w,h,0,0,7);wx.fill();}
+function neon(txt,x,y,col){wx.save();wx.font="400 22px Creepster,Georgia,cursive";wx.textAlign="center";wx.shadowColor=col;wx.shadowBlur=14;wx.fillStyle="#fff";wx.fillText(txt,x,y);wx.shadowBlur=0;wx.restore();}
+const SYMC=["#d1142a","#f0c24b","#4fb8ff","#2ab040","#ff7a1a"];
+
+function drawStation(s){
+  const {x,y,w,h}=s,t=tNow;
+  wx.save();
+  switch(s.kind){
+  case"slot":case"poker":{
+    shadow(x,y+h/2+6,w*.6,10);
+    const g=wx.createLinearGradient(x-w/2,0,x+w/2,0);g.addColorStop(0,"#0a0608");g.addColorStop(.5,s.kind==="poker"?"#1a3a8a":s.col);g.addColorStop(1,"#0a0608");
+    wx.fillStyle=g;rr(wx,x-w/2,y-h/2,w,h,12);wx.fill();wx.strokeStyle="#f0c24b";wx.lineWidth=2;wx.stroke();
+    wx.fillStyle=(Math.floor(t*4)%2)?"#fff59a":"#f0c24b";rr(wx,x-w/2+6,y-h/2+4,w-12,8,4);wx.fill();
+    wx.fillStyle="#05040a";rr(wx,x-w/2+10,y-h/2+20,w-20,44,6);wx.fill();
+    for(let i=0;i<3;i++){const cx=x-w/2+22+i*((w-44)/2);
+      if(s.kind==="poker"){wx.fillStyle="#fff";rr(wx,cx-9,y-h/2+28,18,26,3);wx.fill();wx.fillStyle=i%2?"#c0141e":"#111";wx.font="bold 12px Inter";wx.textAlign="center";wx.fillText(["A","K","Q"][i],cx,y-h/2+46);}
+      else{wx.fillStyle=SYMC[(i+Math.floor(t*(near===s?6:.5)))%5];wx.beginPath();wx.arc(cx,y-h/2+42,9,0,7);wx.fill();}}
+    wx.fillStyle="#2a2228";rr(wx,x-w/2+14,y-h/2+72,w-28,14,4);wx.fill();wx.fillStyle="#c0141e";wx.beginPath();wx.arc(x,y-h/2+79,5,0,7);wx.fill();
+    wx.strokeStyle="#888";wx.lineWidth=4;wx.beginPath();wx.moveTo(x+w/2+2,y-10);wx.lineTo(x+w/2+8,y-40);wx.stroke();wx.fillStyle="#c0141e";wx.beginPath();wx.arc(x+w/2+8,y-44,6,0,7);wx.fill();
+    wx.fillStyle="#2a1a10";wx.beginPath();wx.ellipse(x,y+h/2+26,18,12,0,0,7);wx.fill();wx.fillStyle="#8a1020";wx.beginPath();wx.ellipse(x,y+h/2+22,16,10,0,0,7);wx.fill();
+    break;}
+  case"roulette":case"blackjack":case"baccarat":case"craps":{
+    shadow(x,y+h/2+4,w*.55,16);
+    wx.fillStyle="#3a1a0a";rr(wx,x-w/2-8,y-h/2-8,w+16,h+16,s.kind==="blackjack"?60:30);wx.fill();
+    const felt=s.kind==="baccarat"?"#7a0a1a":"#0f6a42";const g=wx.createRadialGradient(x,y-10,10,x,y,w*.6);g.addColorStop(0,s.kind==="baccarat"?"#a8142a":"#1a8a58");g.addColorStop(1,felt);
+    wx.fillStyle=g;rr(wx,x-w/2,y-h/2,w,h,s.kind==="blackjack"?54:24);wx.fill();
+    wx.strokeStyle="#f0c24b88";wx.lineWidth=2;rr(wx,x-w/2+10,y-h/2+10,w-20,h-20,s.kind==="blackjack"?44:16);wx.stroke();
+    if(s.kind==="roulette"){const cx=x-w/2+55,cy=y,r=40;for(let i=0;i<37;i++){const a=t*1.2+i/37*6.283;wx.fillStyle=i===0?"#0a8a3a":i%2?"#c0141e":"#111";wx.beginPath();wx.moveTo(cx,cy);wx.arc(cx,cy,r,a,a+6.283/37+.01);wx.fill();}
+      wx.fillStyle="#7a4a1a";wx.beginPath();wx.arc(cx,cy,20,0,7);wx.fill();wx.fillStyle="#f0c24b";wx.beginPath();wx.arc(cx,cy,6,0,7);wx.fill();
+      wx.fillStyle="#fff";wx.beginPath();wx.arc(cx+Math.cos(-t*3)*34,cy+Math.sin(-t*3)*34,3.5,0,7);wx.fill();
+      wx.strokeStyle="#ffffff66";for(let i=0;i<6;i++){wx.strokeRect(x-10+i*16,y-36,16,72);}}
+    if(s.kind==="blackjack"||s.kind==="baccarat"){[-50,-10,30].forEach((dx,i)=>{wx.save();wx.translate(x+dx,y+10);wx.rotate((i-1)*.2);wx.fillStyle="#fff";rr(wx,-10,-14,20,28,3);wx.fill();wx.fillStyle=i===1?"#c0141e":"#111";wx.font="bold 12px Inter";wx.textAlign="center";wx.fillText(["A","K","9"][i],0,4);wx.restore();});
+      [[x+70,y-14,"#c0141e"],[x+70,y+14,"#2a6ad0"],[x-80,y-10,"#f0c24b"]].forEach(([cx,cy,c])=>{for(let k=0;k<3;k++){wx.fillStyle=c;wx.beginPath();wx.ellipse(cx,cy-k*3,10,5,0,0,7);wx.fill();wx.strokeStyle="#fff";wx.lineWidth=1;wx.stroke();}});}
+    if(s.kind==="craps"){wx.strokeStyle="#ffffff88";wx.lineWidth=2;wx.beginPath();wx.moveTo(x-w/2+20,y);wx.lineTo(x+w/2-20,y);wx.stroke();
+      [[x-20,y-20,5],[x+18,y-8,3]].forEach(([dx,dy,n],i)=>{wx.save();wx.translate(dx,dy);wx.rotate(t*(i?2:-1.5)*.3);wx.fillStyle="#fff";rr(wx,-11,-11,22,22,4);wx.fill();wx.fillStyle="#c0141e";(PIPS[n]||[]).forEach(p=>{wx.beginPath();wx.arc(-6+(p%3)*6,-6+Math.floor(p/3)*6,2,0,7);wx.fill();});wx.restore();});}
+    // ghost dealer
+    const gy=y-h/2-24+Math.sin(t*2+x)*4;wx.globalAlpha=.55;const gg=wx.createRadialGradient(x,gy-6,2,x,gy,26);gg.addColorStop(0,"#fff");gg.addColorStop(1,"#9ab0e0");wx.fillStyle=gg;
+    wx.beginPath();wx.arc(x,gy-6,18,Math.PI,0);wx.lineTo(x+18,gy+16);for(let i=0;i<4;i++)wx.lineTo(x+18-(i+.5)*9,gy+(i%2?16:10));wx.lineTo(x-18,gy+16);wx.closePath();wx.fill();
+    wx.globalAlpha=.9;wx.fillStyle="#0a0610";wx.beginPath();wx.ellipse(x-6,gy-8,3,4,0,0,7);wx.ellipse(x+6,gy-8,3,4,0,0,7);wx.fill();wx.globalAlpha=1;
+    break;}
+  case"double":{shadow(x,y+46,46,12);
+    wx.fillStyle="#2a2028";wx.beginPath();wx.ellipse(x,y+30,48,16,0,0,7);wx.fill();wx.fillStyle="#3a3040";rr(wx,x-34,y-10,68,40,8);wx.fill();
+    wx.fillStyle="#4a3a50";wx.beginPath();wx.ellipse(x,y-10,40,13,0,0,7);wx.fill();
+    const sx=Math.cos(t*3);const g=wx.createRadialGradient(x-6,y-44,2,x,y-40,30);g.addColorStop(0,sx>0?"#fff6c8":"#fff");g.addColorStop(1,sx>0?"#a8761c":"#6a6e7a");
+    wx.fillStyle=g;wx.beginPath();wx.ellipse(x,y-40+Math.sin(t*2)*4,Math.max(3,Math.abs(sx)*28),28,0,0,7);wx.fill();break;}
+  case"candles":{shadow(x,y+h/2+4,w*.55,12);
+    const g=wx.createLinearGradient(0,y-h/2,0,y+h/2);g.addColorStop(0,"#5a5460");g.addColorStop(1,"#2a2430");wx.fillStyle=g;rr(wx,x-w/2,y-h/2,w,h,6);wx.fill();
+    wx.strokeStyle="#1a141e";wx.lineWidth=2;wx.beginPath();wx.moveTo(x-w/2+30,y-h/2);wx.lineTo(x-w/2+40,y+h/2);wx.stroke();
+    for(let i=0;i<6;i++){const cx=x-w/2+22+i*((w-44)/5),cy=y-6;wx.fillStyle=i===3?"#5a0a14":"#efe6d2";wx.fillRect(cx-5,cy-28,10,30);
+      const f=1+Math.sin(t*20+i*3)*.15;wx.fillStyle=i===3&&Math.sin(t*1.5)>.6?"#ff1a3a":"#ffb347";wx.beginPath();wx.ellipse(cx,cy-36,4,9*f,0,0,7);wx.fill();}
+    break;}
+  case"plinko":{shadow(x,y+h/2+6,w*.6,10);wx.fillStyle="#2a0a3a";rr(wx,x-w/2,y-h/2,w,h,10);wx.fill();wx.strokeStyle="#ff2a5a";wx.lineWidth=2;wx.stroke();
+    for(let r=0;r<7;r++)for(let i=0;i<=r;i++){wx.fillStyle="#d8d0e8";wx.beginPath();wx.arc(x+(i-r/2)*12,y-h/2+20+r*15,2.5,0,7);wx.fill();}
+    ["#ff2a5a","#f0c24b","#4a6ad0","#f0c24b","#ff2a5a"].forEach((c,i)=>{wx.fillStyle=c;wx.fillRect(x-w/2+10+i*16,y+h/2-26,14,16);});
+    const bp=(t*.6)%1;wx.fillStyle="#ff2a5a";wx.beginPath();wx.arc(x+Math.sin(bp*20)*14*bp,y-h/2+16+bp*100,4,0,7);wx.fill();break;}
+  case"wheel":{shadow(x,y+h/2,w*.5,12);wx.fillStyle="#3a1a06";wx.fillRect(x-8,y,16,h/2);wx.fillRect(x-36,y+h/2-10,72,12);
+    const r=w/2-6,cy=y-14;wx.fillStyle="#2a1404";wx.beginPath();wx.arc(x,cy,r+6,0,7);wx.fill();
+    const cols=["#f0c24b","#2a8ad0","#7a2ad0","#2a9a4a","#d0601a","#c0141e"];for(let i=0;i<24;i++){const a=t*.8+i/24*6.283;wx.fillStyle=cols[i%6];wx.beginPath();wx.moveTo(x,cy);wx.arc(x,cy,r,a,a+6.283/24+.01);wx.fill();}
+    wx.fillStyle="#f0c24b";wx.beginPath();wx.arc(x,cy,14,0,7);wx.fill();
+    for(let i=0;i<16;i++){const a=i/16*6.283;wx.fillStyle=(Math.floor(t*4)+i)%2?"#fff59a":"#8a6a1a";wx.beginPath();wx.arc(x+Math.cos(a)*(r+3),cy+Math.sin(a)*(r+3),2.5,0,7);wx.fill();}
+    wx.fillStyle="#fff";wx.beginPath();wx.moveTo(x,cy-r+8);wx.lineTo(x-7,cy-r-10);wx.lineTo(x+7,cy-r-10);wx.fill();break;}
+  case"crash":{shadow(x,y+h/2+4,w*.55,10);wx.fillStyle="#1a1428";rr(wx,x-w/2,y-h/2,w,h,10);wx.fill();wx.strokeStyle="#4fb8ff";wx.lineWidth=2;wx.stroke();
+    wx.fillStyle="#05030c";rr(wx,x-w/2+10,y-h/2+10,w-20,h-34,6);wx.fill();
+    const p=(t*.35)%1,X=q=>x-w/2+16+q*(w-32),Y=q=>y+h/2-30-(Math.exp(q*2.2)-1)/(Math.exp(2.2)-1)*(h-50);
+    wx.strokeStyle="#ff2a5a";wx.lineWidth=3;wx.beginPath();for(let q=0;q<=p;q+=.02)q?wx.lineTo(X(q),Y(q)):wx.moveTo(X(q),Y(q));wx.stroke();
+    wx.fillStyle=p>.92?"#ffe066":"#fff";wx.beginPath();wx.arc(X(p),Y(p),p>.92?9:4,0,7);wx.fill();
+    wx.fillStyle="#f0c24b";wx.font="bold 13px Inter";wx.textAlign="center";wx.fillText((Math.exp(p*2.2)).toFixed(2)+"×",x,y+h/2-8);break;}
+  }
+  wx.restore();
+}
+function drawPlayer(){
+  const {x,y}=pl,sw=pl.moving?Math.sin(pl.step)*6:0;
+  shadow(x,y+22,18,7);
+  wx.strokeStyle="#1a1a24";wx.lineWidth=7;wx.lineCap="round";
+  wx.beginPath();wx.moveTo(x-6,y+6);wx.lineTo(x-6+sw*.4,y+20+Math.max(0,sw)*.3);wx.moveTo(x+6,y+6);wx.lineTo(x+6-sw*.4,y+20+Math.max(0,-sw)*.3);wx.stroke();
+  const g=wx.createLinearGradient(x-16,0,x+16,0);g.addColorStop(0,"#3a0a4a");g.addColorStop(.5,"#7a2ad0");g.addColorStop(1,"#3a0a4a");
+  wx.fillStyle=g;rr(wx,x-14,y-16,28,28,9);wx.fill();
+  wx.strokeStyle="#7a2ad0";wx.lineWidth=6;wx.beginPath();wx.moveTo(x-14,y-8);wx.lineTo(x-18,y+6-sw*.5);wx.moveTo(x+14,y-8);wx.lineTo(x+18,y+6+sw*.5);wx.stroke();
+  wx.fillStyle="#f1c9a0";wx.beginPath();wx.arc(x,y-26,12,0,7);wx.fill();
+  wx.fillStyle="#3a2410";wx.beginPath();wx.arc(x,y-30,12,Math.PI*1.05,Math.PI*1.95);wx.fill();
+  if(pl.face>=0){wx.fillStyle="#111";const ex=pl.face===2?-4:pl.face===3?4:0;wx.beginPath();wx.arc(x-4+ex,y-25,1.8,0,7);wx.arc(x+4+ex,y-25,1.8,0,7);wx.fill();}
+  wx.fillStyle="#fff";wx.font="bold 12px Inter";wx.textAlign="center";wx.fillText(team?team.players[team.cur].name:"You",x,y-44);
+}
+function drawRoom(){
+  if(!carpetPat)carpetPat=wx.createPattern(carpet,"repeat");
+  wx.fillStyle=carpetPat;wx.fillRect(0,0,WW,WH);
+  // walls
+  const wg=wx.createLinearGradient(0,0,0,120);wg.addColorStop(0,"#120810");wg.addColorStop(1,"#2a1018");wx.fillStyle=wg;wx.fillRect(0,0,WW,120);
+  for(let x=0;x<WW;x+=40){wx.fillStyle=x%80?"#5a0a18":"#7a1020";wx.fillRect(x,0,40,104);}
+  wx.fillStyle="#0008";wx.fillRect(0,0,WW,104);
+  wx.fillStyle="#3a1a0a";wx.fillRect(0,104,WW,16);wx.fillStyle="#f0c24b";wx.fillRect(0,104,WW,3);
+  wx.fillStyle="#1a0c10";wx.fillRect(0,0,40,WH);wx.fillRect(WW-40,0,40,WH);wx.fillRect(0,WH-30,WW,30);
+  // entrance door
+  wx.fillStyle="#2a1408";wx.fillRect(840,WH-34,120,34);wx.fillStyle="#f0c24b";wx.fillRect(898,WH-34,4,34);
+  neon("OPEN ALL NIGHT",900,70,"#ff2a5a");
+  neon("SPOOKY CASINO",300,70,"#f0c24b");neon("SPOOKY CASINO",1500,70,"#f0c24b");
+  // pillars
+  [[700,660],[1100,660]].forEach(([px,py])=>{shadow(px,py+30,28,10);const g=wx.createLinearGradient(px-22,0,px+22,0);g.addColorStop(0,"#1a1418");g.addColorStop(.5,"#4a3a40");g.addColorStop(1,"#1a1418");wx.fillStyle=g;wx.fillRect(px-22,py-60,44,90);wx.fillStyle="#f0c24b";wx.fillRect(px-24,py-62,48,6);});
+  // cobwebs in corners
+  wx.strokeStyle="#ffffff30";wx.lineWidth=1;[[40,120,1],[WW-40,120,-1]].forEach(([cx,cy,d])=>{for(let r=20;r<=80;r+=20){wx.beginPath();wx.arc(cx,cy,r,d>0?0:Math.PI/2,d>0?Math.PI/2:Math.PI);wx.stroke();}for(let a=0;a<=4;a++){const an=(d>0?0:Math.PI/2)+a/4*Math.PI/2;wx.beginPath();wx.moveTo(cx,cy);wx.lineTo(cx+Math.cos(an)*80,cy+Math.sin(an)*80);wx.stroke();}});
+}
+function drawGhosts(){ghosts.forEach(g=>{g.a+=0.004*g.s*60/60;const gx=g.x+Math.sin(tNow*g.s)*160,gy=g.y+Math.cos(tNow*g.s*.7)*60;
+  wx.globalAlpha=.18+.12*Math.sin(tNow*2+g.a);wx.fillStyle="#dfe8ff";wx.beginPath();wx.arc(gx,gy,20,Math.PI,0);wx.lineTo(gx+20,gy+24);wx.lineTo(gx+7,gy+16);wx.lineTo(gx,gy+24);wx.lineTo(gx-7,gy+16);wx.lineTo(gx-20,gy+24);wx.closePath();wx.fill();
+  wx.fillStyle="#000";wx.beginPath();wx.arc(gx-7,gy-2,3,0,7);wx.arc(gx+7,gy-2,3,0,7);wx.fill();wx.globalAlpha=1;});}
+function drawLight(){
+  light.width=wcv.width;light.height=wcv.height;lx.setTransform(dpr,0,0,dpr,0,0);
+  lx.fillStyle="rgba(4,2,10,.72)";lx.fillRect(0,0,VW,VH);lx.globalCompositeOperation="destination-out";
+  const hole=(x,y,r,a)=>{const sx=x-cam.x,sy=y-cam.y;if(sx<-r||sy<-r||sx>VW+r||sy>VH+r)return;const g=lx.createRadialGradient(sx,sy,0,sx,sy,r);g.addColorStop(0,`rgba(0,0,0,${a})`);g.addColorStop(1,"rgba(0,0,0,0)");lx.fillStyle=g;lx.beginPath();lx.arc(sx,sy,r,0,7);lx.fill();};
+  hole(pl.x,pl.y-10,260,1);
+  ST.forEach((s,i)=>{const f=.75+.25*Math.sin(tNow*(3+i)+i*9)*(i%3===0?(Math.sin(tNow*.7+i)>.8?1:0):0.3);hole(s.x,s.y,150,f*(near===s?1:.85));});
+  hole(900,60,260,.9);hole(300,60,160,.7);hole(1500,60,160,.7);
+  lx.globalCompositeOperation="source-over";
+  wx.setTransform(1,0,0,1,0,0);wx.drawImage(light,0,0);
+}
+function blocked(x,y){
+  if(x<60||x>WW-60||y<150||y>WH-50)return true;
+  for(const s of ST){if(Math.abs(x-s.x)<s.w/2+16&&y>s.y-s.h/2-4&&y<s.y+s.h/2+26)return true;}
+  for(const [px,py] of [[700,660],[1100,660]])if(Math.abs(x-px)<34&&Math.abs(y-py-10)<30)return true;
+  return false;
+}
+function distTo(s){const dx=Math.max(Math.abs(pl.x-s.x)-s.w/2,0),dy=Math.max(Math.abs(pl.y-s.y)-s.h/2,0);return Math.hypot(dx,dy);}
+let lastW=performance.now();
+function worldLoop(now){
+  const dt=Math.min(.05,(now-lastW)/1000);lastW=now;tNow=now/1000;
+  if($("lobby").style.display!=="none"&&!$("ov").classList.contains("on")){
+    if(wcv.clientWidth!==VW||wcv.clientHeight!==VH)sizeWorld();
+    let vx=(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0),vy=(keys.ArrowDown||keys.s?1:0)-(keys.ArrowUp||keys.w?1:0);
+    if(vx||vy)target=null;
+    if(target){const dx=target.x-pl.x,dy=target.y-pl.y,d=Math.hypot(dx,dy);if(d<8){if(target.s)target.s.open();target=null;}else{vx=dx/d;vy=dy/d;}}
+    const L=Math.hypot(vx,vy);pl.moving=L>0;
+    if(L){vx/=L;vy/=L;const sp=260*dt,nx=pl.x+vx*sp,ny=pl.y+vy*sp;
+      if(!blocked(nx,pl.y))pl.x=nx;else if(target&&!target.s)target=null;
+      if(!blocked(pl.x,ny))pl.y=ny;else if(target&&!target.s)target=null;
+      if(target&&target.s&&blocked(nx,pl.y)&&blocked(pl.x,ny)&&distTo(target.s)<60){target.s.open();target=null;}
+      pl.step+=dt*14;pl.face=Math.abs(vx)>Math.abs(vy)?(vx<0?2:3):(vy<0?-1:1);}
+    let best=null,bd=60;ST.forEach(s=>{const d=distTo(s);if(d<bd){bd=d;best=s;}});near=best;
+    const pr=$("prompt");if(near){pr.classList.add("on");$("promptTxt").textContent=`${near.name}`;}else pr.classList.remove("on");
+    cam.x=Math.max(0,Math.min(WW-VW,pl.x-VW/2));cam.y=Math.max(0,Math.min(WH-VH,pl.y-VH/2));
+    if(WW<VW)cam.x=(WW-VW)/2;if(WH<VH)cam.y=(WH-VH)/2;
+    wx.setTransform(dpr,0,0,dpr,-cam.x*dpr,-cam.y*dpr);wx.fillStyle="#000";wx.fillRect(cam.x,cam.y,VW,VH);
+    drawRoom();drawGhosts();
+    const items=[...ST.map(s=>({y:s.y+s.h/2,f:()=>drawStation(s)})),{y:pl.y+22,f:drawPlayer}].sort((a,b)=>a.y-b.y);
+    items.forEach(i=>i.f());
+    if(target&&!target.s){wx.strokeStyle="#f0c24b";wx.lineWidth=2;wx.beginPath();wx.ellipse(target.x,target.y+22,14,6,0,0,7);wx.stroke();}
+    drawLight();
+    wx.setTransform(dpr,0,0,dpr,-cam.x*dpr,-cam.y*dpr);
+    ST.forEach(s=>{neon(s.name,s.x,s.y-s.h/2-(s.kind==="slot"||s.kind==="poker"?14:44),near===s?"#f0c24b":s.kind==="slot"?s.col:"#ff2a5a");});
+    if(near){wx.fillStyle="#f0c24b";wx.font="bold 14px Inter";wx.textAlign="center";const yy=near.y-near.h/2-(near.kind==="slot"||near.kind==="poker"?36:66)+Math.sin(tNow*5)*3;wx.fillText("▼ E to play",near.x,yy);}
+  }
+  requestAnimationFrame(worldLoop);
+}
+addEventListener("keydown",e=>{if($("lobby").style.display==="none"||$("ov").classList.contains("on"))return;
+  const k=e.key.length===1?e.key.toLowerCase():e.key;
+  if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","w","a","s","d"].includes(k)){keys[k]=true;e.preventDefault();}
+  if((k==="e"||k==="Enter")&&near){e.preventDefault();keys={};near.open();}});
+addEventListener("keyup",e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;keys[k]=false;});
+addEventListener("blur",()=>keys={});
+wcv.addEventListener("pointerdown",e=>{const r=wcv.getBoundingClientRect(),x=e.clientX-r.left+cam.x,y=e.clientY-r.top+cam.y;
+  const s=ST.find(s=>Math.abs(x-s.x)<s.w/2+10&&Math.abs(y-s.y)<s.h/2+30);
+  if(s){if(distTo(s)<60){keys={};s.open();return;}const fy=s.y+s.h/2+34;target={x:s.x,y:Math.min(WH-60,fy),s};}
+  else target={x,y:y-10,s:null};});
+$("promptBtn").onclick=()=>{if(near){keys={};near.open();}};
+addEventListener("resize",sizeWorld);
+sizeWorld();requestAnimationFrame(worldLoop);
+
 /* ================= START ================= */
 if(solo.money<100){solo.money=2000;saveSolo();}
-lobby();updateBal();
+updateBal();
 }
 </script>
 </body>
