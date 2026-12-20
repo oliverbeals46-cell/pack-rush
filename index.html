@@ -160,7 +160,16 @@ const $=id=>document.getElementById(id);
 const fmt=n=>"$"+Math.round(n).toLocaleString();
 let solo={money:2000,jackpot:25000};
 try{const s=JSON.parse(localStorage.getItem("spookyCasino"));if(s)solo=Object.assign(solo,s);}catch(e){}
-const saveSolo=()=>{try{localStorage.setItem("spookyCasino",JSON.stringify(solo));}catch(e){}};
+let cloud=null,cloudTimer=0,played=false;
+const saveSolo=()=>{played=true;try{localStorage.setItem("spookyCasino",JSON.stringify(solo));}catch(e){}
+  if(cloud){clearTimeout(cloudTimer);cloudTimer=setTimeout(()=>{cloud.set({money:solo.money,jackpot:solo.jackpot,at:Date.now()}).catch(()=>{});},600);}};
+(async()=>{try{const use=window.claude&&window.claude.use;if(!use)return;
+  const [db,user]=await Promise.all([use("db"),use("user")]);if(!db||!user)return;
+  const id=await user.id();if(!id)return;const ref=db.doc("data/users/"+id+"/save");
+  const snap=await ref.get();
+  if(snap.exists){const d=snap.data();if(typeof d.money==="number"&&!played){solo.money=d.money;if(typeof d.jackpot==="number")solo.jackpot=d.jackpot;try{localStorage.setItem("spookyCasino",JSON.stringify(solo));}catch(e){}if(!team)updateBal();}}
+  cloud=ref;if(played||!snap.exists)saveSolo();
+}catch(e){}})();
 let team=null,busy=false;
 const P=()=>team?team.players[team.cur]:solo;
 const money=()=>P().money;
@@ -178,7 +187,7 @@ function takeBet(n,min){n=Math.floor(n);
   if(n>money()){toast("Not enough money!");return false;}
   addMoney(-n);return true;}
 function betBox(id,min){
-  return `<div class="betbox"><b>Bet</b><input id="${id}" type="number" min="${min}" step="50" value="${min}" aria-label="Bet amount">${[min,min*2,min*5,min*10].map(v=>`<button class="btn dark" data-q="${v}" style="padding:8px 12px">${fmt(v)}</button>`).join("")}<button class="btn dark" data-q="max" style="padding:8px 12px">Max</button></div>`;}
+  return `<div class="betbox"><b>Bet</b><input id="${id}" type="number" min="${min}" step="1" value="${min}" inputmode="numeric" aria-label="Bet amount">${[min,min*2,min*5,min*10].map(v=>`<button class="btn dark" data-q="${v}" style="padding:8px 12px">${fmt(v)}</button>`).join("")}<button class="btn dark" data-q="max" style="padding:8px 12px">Max</button></div>`;}
 function wireBet(root,id){root.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{$(id).value=b.dataset.q==="max"?money():b.dataset.q;});}
 const rnd=n=>Math.floor(Math.random()*n);
 const ease=t=>1-Math.pow(1-t,3);
@@ -213,15 +222,15 @@ function sym(k){
 /* ================= SLOT MACHINES ================= */
 const MACHINES=[
  {id:"sevens",name:"Lucky 7s",cost:100,reels:3,rows:1,m1:"#7a0a14",m2:"#2a0206",
-  w:{cherry:30,lemon:25,bar:18,bell:14,seven:8,diamond:5},pay:{cherry:[8],lemon:[10],bar:[25],bell:[40],seven:[150],diamond:[500]},two:{cherry:2},rtp:.93},
+  w:{cherry:30,lemon:25,bar:18,bell:14,seven:8,diamond:5},pay:{cherry:[8],lemon:[10],bar:[25],bell:[40],seven:[150],diamond:[500]},two:{cherry:2},rtp:.99},
  {id:"fruit",name:"Fruit Frenzy",cost:150,reels:3,rows:1,m1:"#1a6a1a",m2:"#04200a",
-  w:{cherry:28,lemon:24,clover:20,bell:14,star:10,seven:4},pay:{cherry:[6],lemon:[8],clover:[12],bell:[25],star:[50],seven:[250]},two:{cherry:2},rtp:.93},
+  w:{cherry:28,lemon:24,clover:20,bell:14,star:10,seven:4},pay:{cherry:[6],lemon:[8],clover:[12],bell:[25],star:[50],seven:[250]},two:{cherry:2},rtp:.99},
  {id:"diamond",name:"Diamond Deluxe",cost:250,reels:5,rows:1,wild:"wild",m1:"#0a3a7a",m2:"#020a20",
-  w:{cherry:26,bar:22,bell:18,seven:10,diamond:6,wild:5},pay:{cherry:[3,10,30],bar:[5,20,60],bell:[8,30,100],seven:[20,80,400],diamond:[40,200,1000],wild:[100,500,2500]},rtp:.92},
+  w:{cherry:26,bar:22,bell:18,seven:10,diamond:6,wild:5},pay:{cherry:[3,10,30],bar:[5,20,60],bell:[8,30,100],seven:[20,80,400],diamond:[40,200,1000],wild:[100,500,2500]},rtp:.98},
  {id:"haunt",name:"Haunted Reels",cost:300,reels:5,rows:3,wild:"ghost",m1:"#4a1a6a",m2:"#0a0412",
-  w:{bat:28,pumpkin:24,potion:18,skull:14,crown:9,ghost:6},pay:{bat:[3,8,25],pumpkin:[4,12,40],potion:[6,18,60],skull:[8,25,100],crown:[15,60,300],ghost:[50,250,1500]},rtp:.92},
+  w:{bat:28,pumpkin:24,potion:18,skull:14,crown:9,ghost:6},pay:{bat:[3,8,25],pumpkin:[4,12,40],potion:[6,18,60],skull:[8,25,100],crown:[15,60,300],ghost:[50,250,1500]},rtp:.98},
  {id:"mega",name:"Mega Jackpot",cost:500,reels:3,rows:3,jack:true,m1:"#8a6a0a",m2:"#2a1a00",
-  w:{cherry:26,bar:22,bell:18,seven:12,diamond:8,crown:4},pay:{cherry:[10],bar:[15],bell:[25],seven:[60],diamond:[150],crown:[400]},rtp:.86},
+  w:{cherry:26,bar:22,bell:18,seven:12,diamond:8,crown:4},pay:{cherry:[10],bar:[15],bell:[25],seven:[60],diamond:[150],crown:[400]},rtp:.95},
 ];
 const linesFor=m=>m.rows===1?[Array(m.reels).fill(0)]:m.reels===3?[[1,1,1],[0,0,0],[2,2,2],[0,1,2],[2,1,0]]:[[1,1,1,1,1],[0,0,0,0,0],[2,2,2,2,2],[0,1,2,1,0],[2,1,0,1,2]];
 function pick(w){let t=0;for(const k in w)t+=w[k];let r=Math.random()*t;for(const k in w){if(r<w[k])return k;r-=w[k];}return Object.keys(w)[0];}
@@ -247,16 +256,19 @@ function renderSlot(m,el){
     ${m.jack?`<div class="jackpot">JACKPOT <span id="jpAmt">${fmt(solo.jackpot)}</span><div class="muted" style="font-size:13px">Three crowns on the middle line wins it all</div></div>`:""}
     <div class="reels">${grid.map((col,r)=>`<div class="reel" style="height:${m.rows*H}px"><div class="strip" id="strip${r}">${col.map(s=>`<div class="sym">${sym(s)}</div>`).join("")}</div></div>`).join("")}</div>
     <div class="msg" id="sMsg" style="text-align:center"></div>
-    <div class="row center"><button class="btn red" id="spinBtn" style="font-size:22px;padding:14px 50px">SPIN ${fmt(m.cost)}</button><button class="btn dark" id="autoBtn">Auto ×10</button></div>
+    <div class="row center" style="margin-bottom:10px"><b>Bet per spin</b><input id="slotBet" type="number" min="${m.cost}" step="1" value="${m.cost}" inputmode="numeric" aria-label="Bet per spin" style="width:130px;background:#0009;color:var(--ink);border:1px solid #f0c24b88;border-radius:10px;padding:10px;font-size:16px;font-weight:800;min-height:44px">${[1,2,5,10].map(k=>`<button class="btn dark" data-sb="${m.cost*k}" style="padding:8px 12px">${fmt(m.cost*k)}</button>`).join("")}</div>
+    <div class="row center"><button class="btn red" id="spinBtn" style="font-size:22px;padding:14px 50px">SPIN</button><button class="btn dark" id="autoBtn">Auto ×10</button></div>
     <div class="paytable">${Object.keys(m.pay).map(k=>`<div>${sym(k)}<span>${m.pay[k].map((v,i)=>`${i+3}× ${fmt(v*m.scale*m.cost/nl)}`).join(" · ")}</span></div>`).join("")}
      ${m.two?Object.keys(m.two).map(k=>`<div>${sym(k)}${sym(k)}<span>${fmt(m.two[k]*m.scale*m.cost)}</span></div>`).join(""):""}
      ${m.wild?`<div>${sym(m.wild)}<span>Wild: counts as anything</span></div>`:""}</div>
-    <p class="muted" style="text-align:center">${m.reels} reels · ${nl} line${nl>1?"s":""} · wins count from the left</p></div>`;
+    <p class="muted" style="text-align:center">${m.reels} reels · ${nl} line${nl>1?"s":""} · wins count from the left · prizes shown are for a ${fmt(m.cost)} bet and grow with bigger bets</p></div>`;
+  el.querySelectorAll("[data-sb]").forEach(b=>b.onclick=()=>{$("slotBet").value=b.dataset.sb;});
   const spin=()=>{
     if(busy)return;
-    if(!takeBet(m.cost,m.cost)){auto=0;$("autoBtn").textContent="Auto ×10";return;}
+    const bet=Math.floor(+$("slotBet").value);
+    if(!takeBet(bet,m.cost)){auto=0;$("autoBtn").textContent="Auto ×10";return;}
     busy=true;$("spinBtn").disabled=true;say("sMsg","");
-    if(m.jack){solo.jackpot+=Math.round(m.cost*.05);saveSolo();$("jpAmt").textContent=fmt(solo.jackpot);}
+    if(m.jack){solo.jackpot+=Math.round(bet*.05);saveSolo();$("jpAmt").textContent=fmt(solo.jackpot);}
     const next=spinGrid(m);
     next.forEach((col,r)=>{
       const st=$("strip"+r),all=[...col,...Array.from({length:14+r*5},()=>pick(m.w)),...grid[r]];
@@ -268,10 +280,10 @@ function renderSlot(m,el){
       if(!$("spinBtn"))return;
       grid=next;
       next.forEach((col,r)=>{const st=$("strip"+r);st.style.transition="none";st.style.transform="none";st.innerHTML=col.map(s=>`<div class="sym">${sym(s)}</div>`).join("");});
-      const res=evaluate(m,next);let win=Math.round(res.mult*m.cost);
+      const res=evaluate(m,next);let win=Math.round(res.mult*bet);
       if(res.jackpot){win+=solo.jackpot;solo.jackpot=25000;saveSolo();$("jpAmt").textContent=fmt(solo.jackpot);}
       res.hits.forEach(([r,row])=>$("strip"+r).children[row].classList.add("hit"));
-      if(win>0){addMoney(win);say("sMsg",res.jackpot?`JACKPOT!!! +${fmt(win)}`:win>=m.cost*10?`BIG WIN! +${fmt(win)}`:`Win +${fmt(win)}`,"win");}
+      if(win>0){addMoney(win);say("sMsg",res.jackpot?`JACKPOT!!! +${fmt(win)}`:win>=bet*10?`BIG WIN! +${fmt(win)}`:`Win +${fmt(win)}`,"win");}
       else say("sMsg","No win","lose");
       busy=false;$("spinBtn").disabled=false;afterRound();
       if(auto>1&&!(team&&team.passing)&&$("autoBtn")){auto--;$("autoBtn").textContent=`Stop (${auto})`;setTimeout(spin,600);}
@@ -293,7 +305,7 @@ function renderRoulette(el){
   el.innerHTML=`<div class="table felt"><div class="row" style="align-items:flex-start;gap:20px">
     <canvas id="rw" width="420" height="420" style="width:min(380px,100%);height:auto"></canvas>
     <div style="flex:1;min-width:280px">
-      <div class="row" style="margin-bottom:10px"><b>Chip:</b>${chips.map(c=>`<button class="chip${c===chip?" sel":""}" data-chip="${c}" style="background:${chipCol[c]}">${c>=1000?c/1000+"K":c}</button>`).join("")}</div>
+      <div class="row" style="margin-bottom:10px"><b>Chip:</b><input id="rCustom" type="number" min="1" step="1" inputmode="numeric" placeholder="Custom $" aria-label="Custom chip amount" style="width:110px;background:#0009;color:var(--ink);border:1px solid #f0c24b88;border-radius:10px;padding:10px;font-size:16px;font-weight:800;min-height:44px">${chips.map(c=>`<button class="chip${c===chip?" sel":""}" data-chip="${c}" style="background:${chipCol[c]}">${c>=1000?c/1000+"K":c}</button>`).join("")}</div>
       <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
         <button data-b="red" class="rcell big" style="background:linear-gradient(#e02a36,#8a0a14)">RED<small>pays 2×</small></button>
         <button data-b="black" class="rcell big" style="background:linear-gradient(#3a3a40,#050508)">BLACK<small>pays 2×</small></button>
@@ -321,8 +333,9 @@ function renderRoulette(el){
   }
   draw();
   const total=()=>Object.values(bets).reduce((a,b)=>a+b,0);
-  const showBets=()=>{el.querySelectorAll("[data-b]").forEach(b=>{const v=bets[b.dataset.b];b.querySelector(".c")?.remove();if(v){const s=document.createElement("span");s.className="c";s.textContent=v>=1000?(v/1000)+"K":v;b.appendChild(s);}});$("rTot").textContent=fmt(total());};
-  el.querySelectorAll("[data-chip]").forEach(b=>b.onclick=()=>{chip=+b.dataset.chip;el.querySelectorAll("[data-chip]").forEach(x=>x.classList.toggle("sel",x===b));});
+  const showBets=()=>{el.querySelectorAll("[data-b]").forEach(b=>{const v=bets[b.dataset.b];b.querySelector(".c")?.remove();if(v){const s=document.createElement("span");s.className="c";s.textContent=v>=1000?(Math.round(v/100)/10)+"K":v;b.appendChild(s);}});$("rTot").textContent=fmt(total());};
+  el.querySelectorAll("[data-chip]").forEach(b=>b.onclick=()=>{chip=+b.dataset.chip;$("rCustom").value="";el.querySelectorAll("[data-chip]").forEach(x=>x.classList.toggle("sel",x===b));});
+  $("rCustom").oninput=()=>{const v=Math.floor(+$("rCustom").value);if(v>0){chip=v;el.querySelectorAll("[data-chip]").forEach(x=>x.classList.remove("sel"));}};
   el.querySelectorAll("[data-b]").forEach(b=>b.onclick=()=>{if(busy)return;if(total()+chip>money()){toast("Not enough money!");return;}bets[b.dataset.b]=(bets[b.dataset.b]||0)+chip;el.querySelectorAll(".won").forEach(x=>x.classList.remove("won"));showBets();});
   $("rClear").onclick=()=>{if(busy)return;bets={};showBets();};
   $("rSpin").onclick=()=>{
@@ -362,7 +375,7 @@ function renderDouble(el){
   const reset=()=>{pot=0;$("dPot").textContent="";$("dStart").style.display="";$("dMore").style.display="none";busy=false;afterRound();};
   const flip=()=>{
     ["dGo","dAgain","dCash"].forEach(i=>$(i).disabled=true);
-    const win=Math.random()<.5;rot=Math.ceil(rot/360)*360+1800+(win?0:180);
+    const win=Math.random()<.52;rot=Math.ceil(rot/360)*360+1800+(win?0:180);
     $("coin").style.transform=`rotateY(${rot}deg)`;
     setTimeout(()=>{if(!$("coin"))return;["dGo","dAgain","dCash"].forEach(i=>$(i).disabled=false);
       if(win){pot*=2;say("dMsg","DOUBLE!","win");$("dPot").innerHTML=`Pot: <span class="money">${fmt(pot)}</span>`;$("dStart").style.display="none";$("dMore").style.display="flex";}
@@ -484,7 +497,7 @@ function renderPoker(el){
 
 /* ================= PLINKO ================= */
 function renderPlinko(el){
-  const ROWS=12,MULT=[26,9,4,2,1.1,.6,.3,.6,1.1,2,4,9,26];
+  const ROWS=12,MULT=[26,9,4,2,1.1,.6,.4,.6,1.1,2,4,9,26];
   el.innerHTML=`<div class="table" style="text-align:center">
     <canvas id="pk" width="620" height="520" style="width:min(620px,100%);height:auto"></canvas>
     <div class="msg" id="kMsg">Drop a ball. Where it lands is what you win.</div>
@@ -548,21 +561,21 @@ function renderCrash(el){
     if(m>=crash){m=crash;running=false;draw(true);if(!out)say("cMsg",`BOOM at ${crash.toFixed(2)}×! You lost ${fmt(bet)}.`,"lose");fin();return;}
     draw();requestAnimationFrame(tick);};
   $("cGo").onclick=()=>{if(busy)return;bet=Math.floor(+$("cBet").value);if(!takeBet(bet,200))return;busy=true;out=false;
-    crash=Math.max(1,Math.min(100,0.96/(1-Math.random())));pts=[];m=1;t0=performance.now();running=true;
+    crash=Math.max(1,Math.min(100,0.99/(1-Math.random())));pts=[];m=1;t0=performance.now();running=true;
     $("cStart").style.display="none";$("cOut").style.display="";say("cMsg","Going up...");requestAnimationFrame(tick);};
   $("cOut").onclick=()=>{if(!running||out)return;out=true;const w=Math.round(bet*m);addMoney(w);say("cMsg",`Cashed out at ${m.toFixed(2)}× for ${fmt(w)}!`,"win");$("cOut").style.display="none";};
 }
 
 /* ================= BIG MONEY WHEEL ================= */
 function renderWheel(el){
-  const counts={1:24,2:15,5:7,10:4,20:2,40:2},col={1:"#f0c24b",2:"#2a8ad0",5:"#7a2ad0",10:"#2a9a4a",20:"#d0601a",40:"#c0141e"};
+  const counts={1:24,2:15,5:7,10:4,20:2,40:2},PAY={1:2.2,2:3.5,5:7.5,10:13.5,20:27,40:27},col={1:"#f0c24b",2:"#2a8ad0",5:"#7a2ad0",10:"#2a9a4a",20:"#d0601a",40:"#c0141e"};
   const segs=Array(54).fill(null);
   Object.entries(counts).sort((a,b)=>a[1]-b[1]).forEach(([v,c])=>{for(let k=0;k<c;k++){let p=Math.round(k*54/c+(+v)%7)%54;while(segs[p]!==null)p=(p+1)%54;segs[p]=+v;}});
   let choice=1,rot=0;
   el.innerHTML=`<div class="table"><div class="row" style="gap:20px;align-items:flex-start">
     <canvas id="bw" width="440" height="460" style="width:min(400px,100%);height:auto"></canvas>
-    <div style="flex:1;min-width:260px"><p style="margin-top:0">Pick a number. If the wheel stops on it, you win that many times your bet.</p>
-    <div class="row">${Object.keys(counts).map(v=>`<button class="btn dark" data-v="${v}" style="border:3px solid ${col[v]};min-width:70px">${v}×</button>`).join("")}</div>
+    <div style="flex:1;min-width:260px"><p style="margin-top:0">Pick a number. If the wheel stops on it, you win. Rarer numbers pay more.</p>
+    <div class="row">${Object.keys(counts).map(v=>`<button class="btn dark" data-v="${v}" style="border:3px solid ${col[v]};min-width:90px">${v}<br><small>pays ${PAY[v]}×</small></button>`).join("")}</div>
     ${betBox("wBet",100)}<button class="btn red" id="wSpin" style="font-size:20px">SPIN</button><div class="msg" id="wMsg"></div></div></div></div>`;
   wireBet(el,"wBet");
   const mark=()=>el.querySelectorAll("[data-v]").forEach(b=>{b.style.background=+b.dataset.v===choice?col[b.dataset.v]:"";b.style.color=+b.dataset.v===choice?"#fff":"";});mark();
@@ -580,7 +593,7 @@ function renderWheel(el){
   $("wSpin").onclick=()=>{if(busy)return;const b=Math.floor(+$("wBet").value);if(!takeBet(b,100))return;busy=true;$("wSpin").disabled=true;say("wMsg","");
     const i=rnd(54),from=rot%(2*Math.PI),to=-i*seg-2*Math.PI*5+(Math.random()-.5)*seg*.7,t0=performance.now(),D=5000;
     const anim=now=>{if(!$("bw"))return;const p=Math.min(1,(now-t0)/D);rot=from+(to-from)*ease(p);draw();if(p<1)requestAnimationFrame(anim);else{
-      const v=segs[i];if(v===choice){const w=b*(v+1);addMoney(w);say("wMsg",`${v}×! You win ${fmt(w)}`,"win");}else say("wMsg",`Landed on ${v}. No win.`,"lose");
+      const v=segs[i];if(v===choice){const w=Math.round(b*PAY[v]);addMoney(w);say("wMsg",`${v}×! You win ${fmt(w)}`,"win");}else say("wMsg",`Landed on ${v}. No win.`,"lose");
       busy=false;$("wSpin").disabled=false;afterRound();}};requestAnimationFrame(anim);};
 }
 
@@ -612,7 +625,7 @@ function renderCraps(el){
 
 /* ================= CURSED CANDLES ================= */
 function renderCandles(el){
-  const MULT=[1,1.15,1.4,1.9,2.85,5.7];let bet=0,safe=0,cursed=-1,live=false,opened=[];
+  const MULT=[1,1.2,1.5,2,3,6];let bet=0,safe=0,cursed=-1,live=false,opened=[];
   const candle=(i,state)=>`<button class="cnd" data-c="${i}" aria-label="Candle ${i+1}"><svg viewBox="0 0 60 120">
     ${state==="out"?`<path d="M30 30q-6-8 2-16q-2 8 4 10" stroke="#8a8a96" stroke-width="2" fill="none" opacity=".7"/>`:state==="curse"?
      `<circle cx="30" cy="24" r="22" fill="#ff1a3a" opacity=".4"/><path d="M30 4c-8 10-9 18 0 26 9-8 8-16 0-26z" fill="#ff1a3a"/>`:
@@ -644,6 +657,120 @@ function renderCandles(el){
   paint();
 }
 
+
+/* ================= SPORTS: BASKETBALL ================= */
+function renderBasketball(el){
+  const COST=50,MAKE=125,STREAK=150;
+  el.innerHTML=`<div class="table" style="background:radial-gradient(ellipse at 50% 20%,#2a1c48,#0a0818 70%)">
+    <canvas id="court" width="820" height="440" style="width:100%;height:auto;border-radius:12px;display:block"></canvas>
+    <div id="meterWrap" style="position:relative;height:30px;background:linear-gradient(#1a1428,#0d0a16);border-radius:15px;overflow:hidden;margin:14px 0;border:2px solid #4a3c6e"><div id="green" style="position:absolute;top:0;bottom:0;background:linear-gradient(#b4ff9e,#3fd12c);box-shadow:0 0 18px #7dff6a"></div><div id="needle" style="position:absolute;top:-2px;bottom:-2px;width:6px;background:#fff;border-radius:3px;box-shadow:0 0 10px #fff"></div></div>
+    <div class="row"><button class="btn green" id="shootBtn" style="font-size:20px;padding:12px 34px">Shoot (${fmt(COST)})</button><span class="msg" id="bbMsg" style="margin:0"></span></div>
+    <p class="muted" style="color:#cfc4d8">Press <b>Shoot</b> or Space to stop the meter in the <b style="color:#7dff6a">green</b>. A make pays ${fmt(MAKE)}. Every 3 in a row adds a ${fmt(STREAK)} bonus. Streak: <b id="streak">0</b></p></div>`;
+  const cv=$("court"),cx=cv.getContext("2d"),W=820,H=440,FLOOR=H-46,G=900,BR=14,START={x:150,y:FLOOR-118};
+  const RIM_Y=170,RIM_F=636,RIM_B=702,BOARD_X=708,BOARD_TOP=78,BOARD_BOT=196,ANG=60*Math.PI/180,TX=669;
+  const VPERF=(()=>{const dx=TX-START.x,dy=START.y-RIM_Y;return Math.sqrt(G*dx*dx/(2*Math.cos(ANG)**2*(dx*Math.tan(ANG)-dy)));})();
+  let needle=0,dir=1,shot=false,ball={...START,vx:0,vy:0},scored=false,trail=[],wig=0,last=performance.now(),st=0,spin=0,streak=0;
+  const GW=.11;$("green").style.left=((.5-GW/2)*100)+"%";$("green").style.width=(GW*100)+"%";
+  const bg=document.createElement("canvas");bg.width=W;bg.height=H;{const b=bg.getContext("2d");
+    let g=b.createLinearGradient(0,0,0,FLOOR);g.addColorStop(0,"#0a0818");g.addColorStop(.6,"#2a1c48");g.addColorStop(1,"#4a2f5e");b.fillStyle=g;b.fillRect(0,0,W,H);
+    for(let i=0;i<90;i++){b.fillStyle=`rgba(255,255,240,${(i*37%10)/14})`;b.fillRect((i*173)%W,(i*91)%(FLOOR-150),1.5,1.5);}
+    g=b.createRadialGradient(130,80,10,130,80,140);g.addColorStop(0,"#fff8dccc");g.addColorStop(.25,"#e9e2c655");g.addColorStop(1,"transparent");b.fillStyle=g;b.fillRect(0,0,320,260);
+    g=b.createRadialGradient(118,70,4,130,80,42);g.addColorStop(0,"#fffdf2");g.addColorStop(1,"#bdb290");b.fillStyle=g;b.beginPath();b.arc(130,80,40,0,7);b.fill();
+    b.strokeStyle="#07050d";b.lineCap="round";const tree=(x,h,s)=>{b.lineWidth=10*s;b.beginPath();b.moveTo(x,FLOOR);b.lineTo(x+4*s,FLOOR-h);b.stroke();b.lineWidth=4*s;[[.6,-40,-30],[.7,36,-26],[.85,-26,-30],[.9,22,-20]].forEach(([f,dx,dy])=>{const y=FLOOR-h*f;b.beginPath();b.moveTo(x+3*s,y);b.quadraticCurveTo(x+dx*s*.5,y+dy*s*.3,x+dx*s,y+dy*s);b.stroke();});};
+    tree(40,230,1.1);tree(300,170,.8);tree(460,210,.95);tree(790,250,1.2);
+    b.fillStyle="#07050d";b.fillRect(0,FLOOR-34,W,6);for(let x=6;x<W;x+=22){b.beginPath();b.moveTo(x,FLOOR);b.lineTo(x,FLOOR-44);b.lineTo(x+4,FLOOR-52);b.lineTo(x+8,FLOOR-44);b.lineTo(x+8,FLOOR);b.fill();}
+    g=b.createLinearGradient(0,FLOOR,0,H);g.addColorStop(0,"#6a4a3a");g.addColorStop(1,"#2a1a14");b.fillStyle=g;b.fillRect(0,FLOOR,W,H-FLOOR);
+    b.strokeStyle="#00000055";b.lineWidth=1;for(let y=FLOOR+8;y<H;y+=8){b.beginPath();b.moveTo(0,y);b.lineTo(W,y);b.stroke();}
+    g=b.createLinearGradient(BOARD_X+18,0,BOARD_X+34,0);g.addColorStop(0,"#2a2a32");g.addColorStop(.5,"#6a6a78");g.addColorStop(1,"#1a1a22");b.fillStyle=g;b.fillRect(BOARD_X+18,BOARD_TOP+50,14,FLOOR-BOARD_TOP-50);b.fillRect(BOARD_X+8,BOARD_TOP+56,24,8);}
+  const draw=()=>{cx.drawImage(bg,0,0);
+    const hg=Math.max(0,FLOOR-ball.y);cx.fillStyle=`rgba(0,0,0,${.45-Math.min(hg/600,.35)})`;cx.beginPath();cx.ellipse(ball.x,FLOOR+6,BR*(1+hg/300),4,0,0,7);cx.fill();
+    cx.fillStyle="rgba(190,220,255,.18)";cx.fillRect(BOARD_X,BOARD_TOP,10,BOARD_BOT-BOARD_TOP);cx.strokeStyle="#e8eef8";cx.lineWidth=2.5;cx.strokeRect(BOARD_X,BOARD_TOP,10,BOARD_BOT-BOARD_TOP);
+    cx.strokeStyle="#ff6a1a";cx.lineWidth=2;cx.strokeRect(BOARD_X+2,RIM_Y-44,6,40);
+    const w=Math.sin(performance.now()/40)*6*wig;cx.strokeStyle="rgba(235,235,245,.85)";cx.lineWidth=1.4;
+    for(let i=0;i<=6;i++){const x=RIM_F+(RIM_B-RIM_F)*i/6;cx.beginPath();cx.moveTo(x,RIM_Y);cx.quadraticCurveTo(x+(i<3?4:-4)+w*.5,RIM_Y+25,RIM_F+14+(RIM_B-RIM_F-28)*i/6+w,RIM_Y+52);cx.stroke();}
+    for(let j=1;j<=3;j++){const y=RIM_Y+j*15,s=j*4.5;cx.beginPath();cx.moveTo(RIM_F+s+w*j/3,y);cx.lineTo(RIM_B-s+w*j/3,y);cx.stroke();}
+    const rg=cx.createLinearGradient(0,RIM_Y-4,0,RIM_Y+4);rg.addColorStop(0,"#ffb070");rg.addColorStop(.5,"#e2560f");rg.addColorStop(1,"#7a2a00");cx.strokeStyle=rg;cx.lineWidth=6;cx.beginPath();cx.moveTo(RIM_F,RIM_Y);cx.lineTo(BOARD_X,RIM_Y);cx.stroke();
+    // shooter
+    const x=START.x-34,y=FLOOR;cx.fillStyle="#7a2ad0";cx.beginPath();cx.roundRect(x-14,y-110,28,52,8);cx.fill();cx.strokeStyle="#1a1a24";cx.lineWidth=8;cx.beginPath();cx.moveTo(x-6,y-60);cx.lineTo(x-8,y);cx.moveTo(x+6,y-60);cx.lineTo(x+8,y);cx.stroke();
+    cx.fillStyle="#f1c9a0";cx.beginPath();cx.arc(x,y-124,13,0,7);cx.fill();cx.fillStyle="#3a2410";cx.beginPath();cx.arc(x,y-128,13,Math.PI*1.05,Math.PI*1.95);cx.fill();
+    cx.strokeStyle="#7a2ad0";cx.lineWidth=7;cx.beginPath();cx.moveTo(x+10,y-100);if(!shot||st<.25)cx.lineTo(START.x-6,START.y+10);else cx.lineTo(x+30,y-160);cx.stroke();
+    trail.forEach((p,i)=>{cx.fillStyle=`rgba(125,255,106,${i/trail.length*.25})`;cx.beginPath();cx.arc(p.x,p.y,BR*.7,0,7);cx.fill();});
+    cx.save();cx.translate(ball.x,ball.y);const g=cx.createRadialGradient(-5,-6,2,0,0,BR);g.addColorStop(0,"#ffc48a");g.addColorStop(.55,"#d9631a");g.addColorStop(1,"#5a2205");cx.fillStyle=g;cx.beginPath();cx.arc(0,0,BR,0,7);cx.fill();
+    cx.rotate(spin);cx.strokeStyle="#2a1003";cx.lineWidth=1.4;cx.beginPath();cx.moveTo(-BR,0);cx.lineTo(BR,0);cx.moveTo(0,-BR);cx.lineTo(0,BR);cx.stroke();cx.restore();};
+  const hit=(px,py)=>{const dx=ball.x-px,dy=ball.y-py,d=Math.hypot(dx,dy),m=BR+4;if(d<m&&d>0){const nx=dx/d,ny=dy/d,dot=ball.vx*nx+ball.vy*ny;if(dot<0){ball.vx-=1.6*dot*nx;ball.vy-=1.6*dot*ny;ball.vx*=.85;ball.vy*=.85;}ball.x=px+nx*m;ball.y=py+ny*m;}};
+  const step=dt=>{const py=ball.y;ball.vy+=G*dt;ball.x+=ball.vx*dt;ball.y+=ball.vy*dt;spin+=ball.vx*dt/BR;
+    if(ball.x+BR>BOARD_X&&ball.x<BOARD_X+10&&ball.y>BOARD_TOP&&ball.y<BOARD_BOT&&ball.vx>0){ball.x=BOARD_X-BR;ball.vx*=-.6;}
+    hit(RIM_F,RIM_Y);hit(RIM_B,RIM_Y);if(ball.y+BR>FLOOR){ball.y=FLOOR-BR;ball.vy*=-.55;ball.vx*=.8;}
+    if(!scored&&py<RIM_Y&&ball.y>=RIM_Y&&ball.vy>0&&ball.x>RIM_F+4&&ball.x<RIM_B-4){scored=true;wig=1;streak++;let w=MAKE,t=`BUCKET! +${fmt(MAKE)}`;if(streak%3===0){w+=STREAK;t=`${streak} IN A ROW! +${fmt(w)}`;}addMoney(w);say("bbMsg",t,"win");}};
+  const end=()=>{shot=false;if(!scored){streak=0;say("bbMsg","Miss!","lose");}$("streak").textContent=streak;ball={...START,vx:0,vy:0};$("shootBtn").disabled=false;busy=false;afterRound();};
+  const shoot=()=>{if(shot||!$("court"))return;if(!takeBet(COST,COST))return;busy=true;$("shootBtn").disabled=true;
+    const off=needle-.5;let f;if(Math.abs(off)<=GW/2)f=1+(off/(GW/2))*.015;else if(off<0)f=1-.03-(Math.abs(off)-GW/2)*.3;else f=1.095+(off-GW/2)*.3;
+    const v=VPERF*f;ball={x:START.x,y:START.y,vx:v*Math.cos(ANG),vy:-v*Math.sin(ANG)};trail=[];shot=true;scored=false;st=0;say("bbMsg","");};
+  $("shootBtn").onclick=shoot;
+  const key=e=>{if(e.code==="Space"&&$("court")){e.preventDefault();shoot();}};addEventListener("keydown",key);
+  const loop=t=>{if(!$("court")){removeEventListener("keydown",key);return;}const dt=Math.min((t-last)/1000,.05);last=t;
+    if(!shot){needle+=dir*1.25*dt;if(needle>1){needle=1;dir=-1;}if(needle<0){needle=0;dir=1;}}
+    $("needle").style.left=`calc(${needle*100}% - 3px)`;
+    if(shot){for(let i=0;i<4;i++)step(dt/4);st+=dt;trail.push({x:ball.x,y:ball.y});if(trail.length>16)trail.shift();if(st>3.2||ball.x<-40||ball.x>W+40)end();}
+    wig*=.96;draw();requestAnimationFrame(loop);};
+  requestAnimationFrame(loop);
+}
+
+/* ================= SPORTS: HOME RUN DERBY ================= */
+function renderBaseball(el){
+  el.innerHTML=`<div class="table" style="background:radial-gradient(ellipse at 50% 20%,#1a2a48,#060a18 70%)">
+    <canvas id="field" width="820" height="440" style="width:100%;height:auto;border-radius:12px;display:block"></canvas>
+    <div class="row" style="margin-top:12px">${betBox("hrBet",100)}<button class="btn green" id="pitchBtn" style="font-size:20px">Pitch!</button><button class="btn red" id="swingBtn" style="font-size:20px" disabled>SWING</button></div>
+    <div class="msg" id="hrMsg">Bet, then hit Pitch. Swing (or press Space) right when the ball reaches the plate.</div>
+    <p class="muted" style="color:#cfc4d8">Perfect timing: HOME RUN pays 4×. Good timing: a hit pays 2×. A foul gives your bet back. A miss is a strike.</p></div>`;
+  wireBet(el,"hrBet");
+  const cv=$("field"),c=cv.getContext("2d"),W=820,H=440,PX=640,PY=330,MX=170,MY=318;
+  let state="idle",t0=0,dur=1,ball=null,bat=0,swung=false,bet=0,fly=null,last=performance.now();
+  const bg=document.createElement("canvas");bg.width=W;bg.height=H;{const b=bg.getContext("2d");
+    let g=b.createLinearGradient(0,0,0,H);g.addColorStop(0,"#05060f");g.addColorStop(.55,"#1a2244");g.addColorStop(1,"#0a1408");b.fillStyle=g;b.fillRect(0,0,W,H);
+    for(let i=0;i<70;i++){b.fillStyle=`rgba(255,255,240,${(i*37%10)/16})`;b.fillRect((i*173)%W,(i*91)%200,1.5,1.5);}
+    [[90,40],[730,40]].forEach(([x,y])=>{g=b.createRadialGradient(x,y,4,x,y,170);g.addColorStop(0,"#fff8e0aa");g.addColorStop(1,"transparent");b.fillStyle=g;b.fillRect(x-170,y-170,340,340);b.fillStyle="#2a2a32";b.fillRect(x-3,y,6,200);b.fillStyle="#fffbe6";for(let i=0;i<3;i++)for(let j=0;j<4;j++)b.fillRect(x-22+j*12,y-14+i*8,9,6);});
+    b.fillStyle="#0c1a10";b.beginPath();b.moveTo(0,250);for(let x=0;x<=W;x+=20)b.lineTo(x,236+Math.sin(x/37)*6);b.lineTo(W,260);b.lineTo(0,260);b.fill();
+    b.fillStyle="#1a1a24";b.fillRect(0,214,W,26);b.fillStyle="#f0c24b";b.font="bold 14px Inter";b.textAlign="center";[150,410,670].forEach((x,i)=>b.fillText(["400 FT","SPOOKY PARK","HOME RUN"][i],x,232));
+    g=b.createLinearGradient(0,260,0,H);g.addColorStop(0,"#1f5a24");g.addColorStop(1,"#0e3412");b.fillStyle=g;b.fillRect(0,260,W,H-260);
+    for(let x=0;x<W;x+=60){b.fillStyle="#ffffff08";b.fillRect(x,260,30,H-260);}
+    b.fillStyle="#8a5a3a";b.beginPath();b.ellipse(MX,MY+18,70,16,0,0,7);b.fill();b.beginPath();b.ellipse(PX,PY+20,90,18,0,0,7);b.fill();
+    b.fillStyle="#fff";b.beginPath();b.moveTo(PX-12,PY+14);b.lineTo(PX+12,PY+14);b.lineTo(PX+12,PY+20);b.lineTo(PX,PY+26);b.lineTo(PX-12,PY+20);b.fill();
+    b.fillStyle="#fff";b.fillRect(MX-10,MY+14,20,4);}
+  const person=(x,y,col,flip)=>{c.save();c.translate(x,y);if(flip)c.scale(-1,1);
+    c.strokeStyle="#1a1a24";c.lineWidth=8;c.lineCap="round";c.beginPath();c.moveTo(-6,-30);c.lineTo(-10,14);c.moveTo(6,-30);c.lineTo(10,14);c.stroke();
+    c.fillStyle=col;c.beginPath();c.roundRect(-14,-78,28,50,8);c.fill();c.fillStyle="#f1c9a0";c.beginPath();c.arc(0,-90,12,0,7);c.fill();
+    c.fillStyle=col;c.beginPath();c.arc(0,-94,12,Math.PI,0);c.fill();c.fillRect(0,-96,18,4);c.restore();};
+  const draw=()=>{c.drawImage(bg,0,0);
+    // pitcher (a ghost in a cap)
+    c.globalAlpha=.85;const gy=MY-40+Math.sin(performance.now()/300)*3;const g=c.createRadialGradient(MX,gy-10,2,MX,gy,40);g.addColorStop(0,"#fff");g.addColorStop(1,"#9ab0e0");c.fillStyle=g;
+    c.beginPath();c.arc(MX,gy-14,24,Math.PI,0);c.lineTo(MX+24,gy+30);for(let i=0;i<4;i++)c.lineTo(MX+24-(i+.5)*12,gy+(i%2?30:22));c.lineTo(MX-24,gy+30);c.closePath();c.fill();
+    c.globalAlpha=1;c.fillStyle="#0a0610";c.beginPath();c.ellipse(MX+6,gy-16,3.5,5,0,0,7);c.ellipse(MX+16,gy-16,3.5,5,0,0,7);c.fill();c.fillStyle="#c0141e";c.beginPath();c.arc(MX,gy-30,16,Math.PI,0);c.fill();c.fillRect(MX,gy-32,22,4);
+    // batter
+    person(PX+34,PY+10,"#7a2ad0",true);
+    c.save();c.translate(PX+26,PY-50);c.rotate(-2.2+bat*3.2);c.strokeStyle="#c8964a";c.lineWidth=7;c.beginPath();c.moveTo(0,0);c.lineTo(0,-62);c.stroke();c.strokeStyle="#d8a85a";c.lineWidth=10;c.beginPath();c.moveTo(0,-36);c.lineTo(0,-62);c.stroke();c.restore();
+    const drawBall=(x,y,r)=>{c.fillStyle="#fff";c.beginPath();c.arc(x,y,r,0,7);c.fill();c.strokeStyle="#c0141e";c.lineWidth=1;c.beginPath();c.arc(x-r*.6,y,r*.7,-1,1);c.stroke();};
+    if(ball)drawBall(ball.x,ball.y,6);
+    if(fly){fly.trail.forEach((p,i)=>{c.fillStyle=`rgba(255,255,255,${i/fly.trail.length*.4})`;c.beginPath();c.arc(p[0],p[1],3,0,7);c.fill();});drawBall(fly.x,fly.y,Math.max(2,6-fly.t*2));}};
+  const finish=(txt,back,cls)=>{if(back)addMoney(back);say("hrMsg",txt,cls);state="idle";$("pitchBtn").disabled=false;$("swingBtn").disabled=true;busy=false;afterRound();};
+  const swing=()=>{if(state!=="pitch"||swung)return;swung=true;const now=performance.now(),p=(now-t0)/1000/dur,err=Math.abs(p-1)*dur;
+    if(err<.045){ball=null;fly={x:PX,y:PY-40,vx:-900,vy:-560,t:0,trail:[]};state="fly";say("hrMsg","CRACK!","win");setTimeout(()=>finish(`HOME RUN! You win ${fmt(bet*4)}`,bet*4,"win"),1300);}
+    else if(err<.09){ball=null;fly={x:PX,y:PY-40,vx:-700,vy:-260,t:0,trail:[]};state="fly";setTimeout(()=>finish(`Base hit! You win ${fmt(bet*2)}`,bet*2,"win"),1100);}
+    else if(err<.14){ball=null;fly={x:PX,y:PY-40,vx:300,vy:-500,t:0,trail:[]};state="fly";setTimeout(()=>finish("Foul ball. Bet returned.",bet,""),900);}};
+  $("swingBtn").onclick=swing;
+  const key=e=>{if(e.code==="Space"&&$("field")){e.preventDefault();swing();}};addEventListener("keydown",key);
+  $("pitchBtn").onclick=()=>{if(busy)return;bet=Math.floor(+$("hrBet").value);if(!takeBet(bet,100))return;busy=true;
+    $("pitchBtn").disabled=true;say("hrMsg","Here comes the pitch...");state="windup";swung=false;bat=0;fly=null;
+    setTimeout(()=>{if(!$("field"))return;dur=.7+Math.random()*.5;t0=performance.now();ball={x:MX+20,y:MY-30};state="pitch";$("swingBtn").disabled=false;},700+Math.random()*700);};
+  const loop=t=>{if(!$("field")){removeEventListener("keydown",key);return;}const dt=Math.min((t-last)/1000,.05);last=t;
+    if(swung&&bat<1)bat=Math.min(1,bat+dt*7);else if(!swung&&bat>0)bat=Math.max(0,bat-dt*3);
+    if(state==="pitch"&&ball){const p=(t-t0)/1000/dur;ball.x=MX+20+(PX-MX-20)*p;ball.y=MY-30+(PY-40-(MY-30))*p-Math.sin(Math.min(p,1)*Math.PI)*24;
+      if(p>1.25){ball=null;finish(swung?"Swing and a miss! Strike.":"Strike! You didn't swing.",0,"lose");}}
+    if(fly){fly.t+=dt;fly.vy+=500*dt;fly.x+=fly.vx*dt;fly.y+=fly.vy*dt;fly.trail.push([fly.x,fly.y]);if(fly.trail.length>20)fly.trail.shift();}
+    draw();requestAnimationFrame(loop);};
+  requestAnimationFrame(loop);
+}
+
 /* ================= LOBBY ART ================= */
 const art={
  roulette:`<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#5a3010"/>${WHEEL.map((n,i)=>{const a=i/37*6.283,b=(i+1)/37*6.283;return `<path d="M50 50L${50+42*Math.cos(a)} ${50+42*Math.sin(a)}A42 42 0 0 1 ${50+42*Math.cos(b)} ${50+42*Math.sin(b)}z" fill="${numColor(n)}"/>`}).join("")}<circle cx="50" cy="50" r="22" fill="#7a4a1a" stroke="#f0c24b" stroke-width="2"/><circle cx="50" cy="50" r="7" fill="#f0c24b"/><circle cx="74" cy="22" r="4" fill="#fff"/></svg>`,
@@ -665,8 +792,10 @@ const TABLES=[
  {id:"plinko",name:"Plinko",min:100,desc:"Drop balls down the peg wall. Edges pay up to 26×.",art:art.plinko,c:["#4a1a6a","#0a0412"],r:renderPlinko},
  {id:"double",name:"Double or Nothing",min:200,desc:"Flip the coin. Keep doubling or cash out.",art:art.coin,c:["#5a3a8a","#120a20"],r:renderDouble},
  {id:"crash",name:"Rocket Crash",min:200,desc:"The multiplier climbs. Cash out before the rocket blows up.",art:art.crash,c:["#2a1a5a","#05030c"],r:renderCrash},
- {id:"wheel",name:"Big Money Wheel",min:100,desc:"Pick a number and spin the giant wheel. Up to 40×.",art:art.wheel,c:["#7a3a0a","#200a00"],r:renderWheel},
+ {id:"wheel",name:"Big Money Wheel",min:100,desc:"Pick a number and spin the giant wheel. Up to 27×.",art:art.wheel,c:["#7a3a0a","#200a00"],r:renderWheel},
  {id:"craps",name:"Craps",min:200,desc:"Roll the dice. 7 or 11 wins, then chase your point.",art:art.dice,c:["#1a6a48","#062a1a"],r:renderCraps},
+ {id:"basketball",name:"Basketball",min:50,desc:"Stop the meter in the green and sink the shot.",art:"",c:["#2a1c48","#0a0818"],r:renderBasketball},
+ {id:"baseball",name:"Home Run Derby",min:100,desc:"Time your swing. A home run pays 4×.",art:"",c:["#1a2a48","#060a18"],r:renderBaseball},
  {id:"candles",name:"Cursed Candles",min:300,desc:"Six candles, one is cursed. How far will you push your luck?",art:art.candles,c:["#3a1a4a","#0a0610"],r:renderCandles},
 ];
 
@@ -676,7 +805,7 @@ function lobby(){
     <div class="txt"><h3>${m.name}</h3><div class="muted">${m.reels} reels${m.rows>1?" · 5 lines":""}${m.wild?" · wilds":""}${m.jack?" · progressive jackpot":""}</div></div></button>`).join("");
   $("tableGrid").innerHTML=TABLES.map(t=>`<button class="gcard" data-table="${t.id}"><div class="art" style="--c1:${t.c[0]};--c2:${t.c[1]}">${t.art}</div><span class="min">min ${fmt(t.min)}</span>
     <div class="txt"><h3>${t.name}</h3><div class="muted">${t.desc}</div></div></button>`).join("");
-  document.querySelectorAll("[data-slot]").forEach(b=>b.onclick=()=>{const m=MACHINES.find(x=>x.id===b.dataset.slot);openGame(m.name,`${fmt(m.cost)} per spin`,el=>renderSlot(m,el));});
+  document.querySelectorAll("[data-slot]").forEach(b=>b.onclick=()=>{const m=MACHINES.find(x=>x.id===b.dataset.slot);openGame(m.name,`Minimum ${fmt(m.cost)} per spin`,el=>renderSlot(m,el));});
   document.querySelectorAll("[data-table]").forEach(b=>b.onclick=()=>{const t=TABLES.find(x=>x.id===b.dataset.table);openGame(t.name,`Minimum bet ${fmt(t.min)}`,t.r);});
 }
 function showLobby(){$("gBody").innerHTML="";$("game").style.display="none";$("lobby").style.display="";}
@@ -709,7 +838,7 @@ $("teamBtn").onclick=()=>{
 function passTo(i){team.cur=i;team.passing=true;updateBal();
   ov(`<h2>Pass to ${esc(team.players[i].name)}</h2><p>You have <b class="money">${fmt(team.players[i].money)}</b>.</p><button class="btn" id="ready" style="font-size:20px">I'm ready!</button>`);
   $("ready").onclick=()=>{team.passing=false;team.turnEnd=Date.now()+team.turnLen;closeOv();};}
-function afterRound(){updateBal();if(team&&!team.over&&!team.passing&&Date.now()>=team.turnEnd)nextTurn();}
+function afterRound(){updateBal();if(!team)setTimeout(()=>{if(!busy)brokeCheck();},1200);if(team&&!team.over&&!team.passing&&Date.now()>=team.turnEnd)nextTurn();}
 function nextTurn(){if(team.over)return;showLobby();
   let i=team.cur;for(let k=0;k<team.players.length;k++){i=(i+1)%team.players.length;if(team.players[i].money>=100)break;}passTo(i);}
 function endTeam(won){team.over=true;busy=false;const tot=team.players.reduce((a,p)=>a+p.money,0),best=[...team.players].sort((a,b)=>b.money-a.money)[0];
@@ -735,10 +864,10 @@ const pl={x:900,y:1160,face:1,step:0,moving:false};
 let keys={},target=null,near=null,cam={x:0,y:0},tNow=0;
 const T=id=>TABLES.find(t=>t.id===id);
 const ST=[];
-MACHINES.forEach((m,i)=>ST.push({kind:"slot",m,name:m.name,x:520+i*190,y:190,w:96,h:110,col:m.m1,open:()=>openGame(m.name,`${fmt(m.cost)} per spin`,el=>renderSlot(m,el))}));
+MACHINES.forEach((m,i)=>ST.push({kind:"slot",m,name:m.name,x:520+i*190,y:190,w:96,h:110,col:m.m1,open:()=>openGame(m.name,`Minimum ${fmt(m.cost)} per spin`,el=>renderSlot(m,el))}));
 [["roulette",420,500,230,130],["blackjack",900,500,230,120],["baccarat",1380,500,230,120],
  ["craps",420,830,260,120],["double",900,830,110,110],["candles",1380,830,220,90],
- ["poker",120,470,90,110],["plinko",120,820,100,150],["wheel",1680,470,150,170],["crash",1680,830,140,120]]
+ ["poker",120,470,90,110],["basketball",330,1090,190,70],["baseball",1470,1090,190,70],["plinko",120,820,100,150],["wheel",1680,470,150,170],["crash",1680,830,140,120]]
  .forEach(([id,x,y,w,h])=>{const t=T(id);ST.push({kind:id,name:t.name,x,y,w,h,col:t.c[0],open:()=>openGame(t.name,`Minimum bet ${fmt(t.min)}`,t.r)});});
 const ghosts=Array.from({length:4},(_,i)=>({x:300+i*400,y:650+(i%2)*120,a:i*1.7,s:.4+i*.1}));
 
@@ -813,6 +942,14 @@ function drawStation(s){
     wx.fillStyle="#f0c24b";wx.beginPath();wx.arc(x,cy,14,0,7);wx.fill();
     for(let i=0;i<16;i++){const a=i/16*6.283;wx.fillStyle=(Math.floor(t*4)+i)%2?"#fff59a":"#8a6a1a";wx.beginPath();wx.arc(x+Math.cos(a)*(r+3),cy+Math.sin(a)*(r+3),2.5,0,7);wx.fill();}
     wx.fillStyle="#fff";wx.beginPath();wx.moveTo(x,cy-r+8);wx.lineTo(x-7,cy-r-10);wx.lineTo(x+7,cy-r-10);wx.fill();break;}
+  case"basketball":{shadow(x,y+h/2+4,w*.6,12);wx.fillStyle="#8a5a3a";rr(wx,x-w/2,y-h/2,w,h,8);wx.fill();wx.strokeStyle="#fff";wx.lineWidth=2;wx.strokeRect(x-w/2+8,y-h/2+8,w-16,h-16);wx.beginPath();wx.arc(x-w/2+8,y,26,-1.57,1.57);wx.stroke();
+    wx.fillStyle="#555";wx.fillRect(x-w/2-6,y-46,6,60);wx.fillStyle="rgba(220,235,255,.5)";wx.fillRect(x-w/2-14,y-70,22,34);wx.strokeStyle="#fff";wx.strokeRect(x-w/2-14,y-70,22,34);wx.strokeStyle="#ff6a1a";wx.lineWidth=3;wx.beginPath();wx.ellipse(x-w/2+14,y-42,12,4,0,0,7);wx.stroke();
+    const bp=(t*1.4)%1,bx=x+40-bp*90,by=y-10-Math.abs(Math.sin(bp*Math.PI))*50;wx.fillStyle="#e2701a";wx.beginPath();wx.arc(bx,by,9,0,7);wx.fill();wx.strokeStyle="#3a1003";wx.lineWidth=1;wx.beginPath();wx.moveTo(bx-9,by);wx.lineTo(bx+9,by);wx.stroke();break;}
+  case"baseball":{shadow(x,y+h/2+4,w*.6,12);wx.fillStyle="#1f5a24";rr(wx,x-w/2,y-h/2,w,h,8);wx.fill();wx.fillStyle="#8a5a3a";wx.beginPath();wx.ellipse(x+50,y+4,30,14,0,0,7);wx.fill();
+    wx.fillStyle="#fff";wx.beginPath();wx.moveTo(x+44,y);wx.lineTo(x+56,y);wx.lineTo(x+56,y+4);wx.lineTo(x+50,y+8);wx.lineTo(x+44,y+4);wx.fill();
+    wx.strokeStyle="#ffffff40";wx.lineWidth=1;for(let i=0;i<=8;i++){wx.beginPath();wx.moveTo(x-w/2+i*(w/8),y-h/2-40);wx.lineTo(x-w/2+i*(w/8),y+h/2);wx.stroke();}wx.beginPath();wx.moveTo(x-w/2,y-h/2-40);wx.lineTo(x+w/2,y-h/2-40);wx.stroke();
+    const bp=(t*.9)%1;wx.fillStyle="#fff";wx.beginPath();wx.arc(x-60+bp*110,y-6-Math.sin(bp*Math.PI)*10,4,0,7);wx.fill();
+    wx.save();wx.translate(x+62,y-14);wx.rotate(-1+Math.max(0,Math.sin(t*5.6))*.4);wx.strokeStyle="#c8964a";wx.lineWidth=5;wx.beginPath();wx.moveTo(0,0);wx.lineTo(0,-34);wx.stroke();wx.restore();break;}
   case"crash":{shadow(x,y+h/2+4,w*.55,10);wx.fillStyle="#1a1428";rr(wx,x-w/2,y-h/2,w,h,10);wx.fill();wx.strokeStyle="#4fb8ff";wx.lineWidth=2;wx.stroke();
     wx.fillStyle="#05030c";rr(wx,x-w/2+10,y-h/2+10,w-20,h-34,6);wx.fill();
     const p=(t*.35)%1,X=q=>x-w/2+16+q*(w-32),Y=q=>y+h/2-30-(Math.exp(q*2.2)-1)/(Math.exp(2.2)-1)*(h-50);
@@ -918,7 +1055,10 @@ addEventListener("resize",sizeWorld);
 sizeWorld();requestAnimationFrame(worldLoop);
 
 /* ================= START ================= */
-if(solo.money<100){solo.money=2000;saveSolo();}
+function brokeCheck(){if(team||solo.money>=50||$("ov").classList.contains("on"))return;
+  ov(`<h2>You're broke!</h2><p>You don't have enough money left to play. Start over with $2,000?</p><div class="row center"><button class="btn" id="bkY">Start over</button><button class="btn dark" id="bkN">Not now</button></div>`);
+  $("bkY").onclick=()=>{solo.money=2000;saveSolo();updateBal();closeOv();};$("bkN").onclick=closeOv;}
+setTimeout(brokeCheck,1500);
 updateBal();
 }
 </script>
