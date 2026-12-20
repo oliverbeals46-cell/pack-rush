@@ -660,7 +660,7 @@ function renderCandles(el){
 
 /* ================= SPORTS: BASKETBALL ================= */
 function renderBasketball(el){
-  const COST=50,MAKE=125,STREAK=150;
+  const COST=15,MAKE=38,STREAK=45;
   el.innerHTML=`<div class="table" style="background:radial-gradient(ellipse at 50% 20%,#2a1c48,#0a0818 70%)">
     <canvas id="court" width="820" height="440" style="width:100%;height:auto;border-radius:12px;display:block"></canvas>
     <div id="meterWrap" style="position:relative;height:30px;background:linear-gradient(#1a1428,#0d0a16);border-radius:15px;overflow:hidden;margin:14px 0;border:2px solid #4a3c6e"><div id="green" style="position:absolute;top:0;bottom:0;background:linear-gradient(#b4ff9e,#3fd12c);box-shadow:0 0 18px #7dff6a"></div><div id="needle" style="position:absolute;top:-2px;bottom:-2px;width:6px;background:#fff;border-radius:3px;box-shadow:0 0 10px #fff"></div></div>
@@ -720,7 +720,7 @@ function renderBasketball(el){
 function renderBaseball(el){
   el.innerHTML=`<div class="table" style="background:radial-gradient(ellipse at 50% 20%,#1a2a48,#060a18 70%)">
     <canvas id="field" width="820" height="440" style="width:100%;height:auto;border-radius:12px;display:block"></canvas>
-    <div class="row" style="margin-top:12px">${betBox("hrBet",100)}<button class="btn green" id="pitchBtn" style="font-size:20px">Pitch!</button><button class="btn red" id="swingBtn" style="font-size:20px" disabled>SWING</button></div>
+    <div class="row" style="margin-top:12px">${betBox("hrBet",15)}<button class="btn green" id="pitchBtn" style="font-size:20px">Pitch!</button><button class="btn red" id="swingBtn" style="font-size:20px" disabled>SWING</button></div>
     <div class="msg" id="hrMsg">Bet, then hit Pitch. Swing (or press Space) right when the ball reaches the plate.</div>
     <p class="muted" style="color:#cfc4d8">Perfect timing: HOME RUN pays 4×. Good timing: a hit pays 2×. A foul gives your bet back. A miss is a strike.</p></div>`;
   wireBet(el,"hrBet");
@@ -759,7 +759,7 @@ function renderBaseball(el){
     else if(err<.14){ball=null;fly={x:PX,y:PY-40,vx:300,vy:-500,t:0,trail:[]};state="fly";setTimeout(()=>finish("Foul ball. Bet returned.",bet,""),900);}};
   $("swingBtn").onclick=swing;
   const key=e=>{if(e.code==="Space"&&$("field")){e.preventDefault();swing();}};addEventListener("keydown",key);
-  $("pitchBtn").onclick=()=>{if(busy)return;bet=Math.floor(+$("hrBet").value);if(!takeBet(bet,100))return;busy=true;
+  $("pitchBtn").onclick=()=>{if(busy)return;bet=Math.floor(+$("hrBet").value);if(!takeBet(bet,15))return;busy=true;
     $("pitchBtn").disabled=true;say("hrMsg","Here comes the pitch...");state="windup";swung=false;bat=0;fly=null;
     setTimeout(()=>{if(!$("field"))return;dur=.7+Math.random()*.5;t0=performance.now();ball={x:MX+20,y:MY-30};state="pitch";$("swingBtn").disabled=false;},700+Math.random()*700);};
   const loop=t=>{if(!$("field")){removeEventListener("keydown",key);return;}const dt=Math.min((t-last)/1000,.05);last=t;
@@ -794,8 +794,8 @@ const TABLES=[
  {id:"crash",name:"Rocket Crash",min:200,desc:"The multiplier climbs. Cash out before the rocket blows up.",art:art.crash,c:["#2a1a5a","#05030c"],r:renderCrash},
  {id:"wheel",name:"Big Money Wheel",min:100,desc:"Pick a number and spin the giant wheel. Up to 27×.",art:art.wheel,c:["#7a3a0a","#200a00"],r:renderWheel},
  {id:"craps",name:"Craps",min:200,desc:"Roll the dice. 7 or 11 wins, then chase your point.",art:art.dice,c:["#1a6a48","#062a1a"],r:renderCraps},
- {id:"basketball",name:"Basketball",min:50,desc:"Stop the meter in the green and sink the shot.",art:"",c:["#2a1c48","#0a0818"],r:renderBasketball},
- {id:"baseball",name:"Home Run Derby",min:100,desc:"Time your swing. A home run pays 4×.",art:"",c:["#1a2a48","#060a18"],r:renderBaseball},
+ {id:"basketball",name:"Basketball",min:15,desc:"Stop the meter in the green and sink the shot.",art:"",c:["#2a1c48","#0a0818"],r:renderBasketball},
+ {id:"baseball",name:"Home Run Derby",min:15,desc:"Time your swing. A home run pays 4×.",art:"",c:["#1a2a48","#060a18"],r:renderBaseball},
  {id:"candles",name:"Cursed Candles",min:300,desc:"Six candles, one is cursed. How far will you push your luck?",art:art.candles,c:["#3a1a4a","#0a0610"],r:renderCandles},
 ];
 
@@ -1055,7 +1055,7 @@ addEventListener("resize",sizeWorld);
 sizeWorld();requestAnimationFrame(worldLoop);
 
 /* ================= START ================= */
-function brokeCheck(){if(team||solo.money>=50||$("ov").classList.contains("on"))return;
+function brokeCheck(){if(team||solo.money>=15||$("ov").classList.contains("on"))return;
   ov(`<h2>You're broke!</h2><p>You don't have enough money left to play. Start over with $2,000?</p><div class="row center"><button class="btn" id="bkY">Start over</button><button class="btn dark" id="bkN">Not now</button></div>`);
   $("bkY").onclick=()=>{solo.money=2000;saveSolo();updateBal();closeOv();};$("bkN").onclick=closeOv;}
 setTimeout(brokeCheck,1500);
