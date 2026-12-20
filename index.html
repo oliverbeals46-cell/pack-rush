@@ -294,16 +294,16 @@ function renderRoulette(el){
     <canvas id="rw" width="420" height="420" style="width:min(380px,100%);height:auto"></canvas>
     <div style="flex:1;min-width:280px">
       <div class="row" style="margin-bottom:10px"><b>Chip:</b>${chips.map(c=>`<button class="chip${c===chip?" sel":""}" data-chip="${c}" style="background:${chipCol[c]}">${c>=1000?c/1000+"K":c}</button>`).join("")}</div>
-      <div style="display:grid;grid-template-columns:40px repeat(12,minmax(0,1fr));gap:3px">
-        <button data-b="n0" style="grid-row:span 3;background:#0a8a3a" class="rcell">0</button>
-        ${[3,2,1].map(r=>Array.from({length:12},(_,c)=>{const n=c*3+r;return `<button data-b="n${n}" class="rcell" style="background:${numColor(n)}">${n}</button>`;}).join("")).join("")}
+      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
+        <button data-b="red" class="rcell big" style="background:linear-gradient(#e02a36,#8a0a14)">RED<small>pays 2×</small></button>
+        <button data-b="black" class="rcell big" style="background:linear-gradient(#3a3a40,#050508)">BLACK<small>pays 2×</small></button>
+        <button data-b="green" class="rcell big" style="background:linear-gradient(#1ab060,#06602a)">GREEN<small>pays 36×</small></button>
       </div>
-      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;margin-top:3px">${outside.map(([k,t])=>`<button data-b="${k}" class="rcell" style="background:${k==="red"?"#c0141e":k==="black"?"#111":"#0b4a30"}">${t}</button>`).join("")}</div>
-      <div class="msg" id="rMsg">Tap the board to place chips.</div>
+      <div class="msg" id="rMsg">Pick a color and tap it to place chips.</div>
       <div class="row"><button class="btn red" id="rSpin" style="font-size:20px">SPIN</button><button class="btn dark" id="rClear">Clear bets</button><span>Total bet: <b class="money" id="rTot">$0</b></span></div>
-      <p class="muted" style="color:#cfe8d8">Minimum $100 total. A number pays 35 to 1. Dozens pay 2 to 1. Red, black, odd, even, 1–18 and 19–36 pay 1 to 1.</p>
+      <p class="muted" style="color:#cfe8d8">Minimum $100 total. 18 pockets are red, 18 are black and only 1 is green, so green is rare but pays big.</p>
     </div></div></div>
-    <style>.rcell{position:relative;border:1px solid #ffffff55;color:#fff;font-weight:800;min-height:44px;border-radius:6px;cursor:pointer;padding:2px;font-size:14px}.rcell .c{position:absolute;right:1px;bottom:1px;background:#f0c24b;color:#2a1800;border-radius:10px;font-size:10px;padding:0 4px}.rcell.won{outline:3px solid #fff59a;box-shadow:0 0 14px #fff59a}</style>`;
+    <style>.rcell{position:relative;border:1px solid #ffffff55;color:#fff;font-weight:800;min-height:44px;border-radius:6px;cursor:pointer;padding:2px;font-size:14px}.rcell .c{position:absolute;right:1px;bottom:1px;background:#f0c24b;color:#2a1800;border-radius:10px;font-size:10px;padding:0 4px}.rcell.won{outline:3px solid #fff59a;box-shadow:0 0 14px #fff59a}.rcell.big{min-height:110px;font:900 26px "Playfair Display",serif;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}.rcell.big small{font:700 13px Inter;opacity:.85}.rcell.big .c{font-size:13px;padding:2px 8px;right:6px;bottom:6px}</style>`;
   const c=$("rw").getContext("2d"),Rr=200,seg=2*Math.PI/37;
   function draw(){
     c.clearRect(0,0,420,420);c.save();c.translate(210,210);
@@ -326,7 +326,7 @@ function renderRoulette(el){
   el.querySelectorAll("[data-b]").forEach(b=>b.onclick=()=>{if(busy)return;if(total()+chip>money()){toast("Not enough money!");return;}bets[b.dataset.b]=(bets[b.dataset.b]||0)+chip;el.querySelectorAll(".won").forEach(x=>x.classList.remove("won"));showBets();});
   $("rClear").onclick=()=>{if(busy)return;bets={};showBets();};
   $("rSpin").onclick=()=>{
-    if(busy)return;const t=total();if(t<100){toast("Tap the board to place at least $100 in bets");return;}
+    if(busy)return;const t=total();if(t<100){toast("Tap a color to place at least $100 in bets");return;}
     if(!takeBet(t,100))return;busy=true;$("rSpin").disabled=true;say("rMsg","No more bets...");
     const n=rnd(37),i=WHEEL.indexOf(n),from=rot%(2*Math.PI),to=-i*seg-2*Math.PI*6,t0=performance.now(),D=5200;
     const anim=now=>{if(!$("rw"))return;const p=Math.min(1,(now-t0)/D),e=ease(p);rot=from+(to-from)*e;
@@ -336,9 +336,9 @@ function renderRoulette(el){
     requestAnimationFrame(anim);
   };
   function finish(n){
-    const red=REDS.has(n),hit={red:red,black:n>0&&!red,odd:n>0&&n%2===1,even:n>0&&n%2===0,low:n>=1&&n<=18,high:n>=19,d1:n>=1&&n<=12,d2:n>=13&&n<=24,d3:n>=25};
-    let pay=0;for(const k in bets){const a=bets[k];if(k[0]==="n"){if(k==="n"+n)pay+=a*36;}else if(hit[k])pay+=a*(k[0]==="d"?3:2);}
-    el.querySelectorAll(`[data-b="n${n}"]`).forEach(b=>b.classList.add("won"));
+    const red=REDS.has(n),color=n===0?"green":red?"red":"black";
+    let pay=0;for(const k in bets){if(k===color)pay+=bets[k]*(k==="green"?36:2);}
+    el.querySelectorAll(`[data-b="${color}"]`).forEach(b=>b.classList.add("won"));
     const name=`${n} ${n===0?"green":red?"red":"black"}`;
     if(pay>0){addMoney(pay);say("rMsg",`${name}! You win ${fmt(pay)}`,"win");}else say("rMsg",`${name}. No win.`,"lose");
     busy=false;$("rSpin").disabled=false;afterRound();
